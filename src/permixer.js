@@ -171,13 +171,16 @@ function groupOf(stem) {
 function transposeChord(chord, steps) {
   return chord
     .split("/")
-    .map((part) => {
-      const m = part.match(/^([A-G])([#b]?)(.*)$/);
+    .map((part, nr) => {
+      // Bassanótan á eftir / má vera með litlum staf (E/d#) og heldur honum
+      const m = part.match(nr ? /^([A-Ga-g])([#b]?)(.*)$/ : /^([A-G])([#b]?)(.*)$/);
       if (!m) return part;
-      const root = FLATS[m[1] + m[2]] || m[1] + m[2];
+      const letter = m[1].toUpperCase();
+      const root = FLATS[letter + m[2]] || letter + m[2];
       const i = NOTES.indexOf(root);
       if (i < 0) return part;
-      return NOTES[(((i + steps) % 12) + 12) % 12] + m[3];
+      const note = NOTES[(((i + steps) % 12) + 12) % 12];
+      return (letter === m[1] ? note : note.toLowerCase()) + m[3];
     })
     .join("/");
 }
@@ -948,6 +951,7 @@ export function setupPermixer() {
       <div class="pm-stage-body pm-sections" data-pm-st="body"></div>
       <button type="button" class="pm-stage-edge" data-pm-st="prev" data-pm-st-step="-1" aria-label="Fyrra lag"><span>‹</span></button>
       <button type="button" class="pm-stage-edge" data-pm-st="next-edge" data-pm-st-step="1" aria-label="Næsta lag"><span>›</span></button>
+      <button type="button" class="pm-stage-awake" data-pm-st="awake" hidden></button>
     </div>`;
   document.body.appendChild(stage);
   const st = Object.fromEntries(
@@ -999,19 +1003,51 @@ export function setupPermixer() {
     body.scrollLeft = 0;
   }
 
+  // Skjánum haldið vakandi. Safari leyfir það bara í kjölfar snertingar
+  // (transient activation), og requestFullscreen eyðir þeirri snertingu, svo
+  // keepAwake verður að vera á undan. Á snertiskjá telst pointerdown ekki
+  // snerting; pointerup, touchend, click og keydown gera það. Eftir fyrsta
+  // leyfið má sækja lásinn aftur án snertingar (visibilitychange, tíminn).
   let wakeLock = null;
+  let awakeHidden = false; // viðvöruninni var lokað
+
+  function renderAwake(failed) {
+    if (wakeLock) awakeHidden = false;
+    st.awake.hidden = !failed || !!wakeLock || awakeHidden;
+    st.awake.textContent = navigator.wakeLock
+      ? "Skjárinn getur slokknað. Snertu skjáinn til að halda honum vakandi."
+      : "Þetta tæki getur ekki haldið skjánum vakandi. Stilltu Auto-Lock á Never.";
+  }
+
   async function keepAwake() {
-    if (!stageOpen || wakeLock || !navigator.wakeLock || document.visibilityState !== "visible") return;
+    if (!stageOpen || wakeLock || document.visibilityState !== "visible") return;
+    if (!navigator.wakeLock) {
+      renderAwake(true);
+      return;
+    }
     try {
-      wakeLock = await navigator.wakeLock.request("screen");
-      wakeLock.addEventListener("release", () => {
+      const lock = await navigator.wakeLock.request("screen");
+      if (wakeLock || !stageOpen) {
+        // Önnur beiðni varð á undan, eða hamnum var lokað á meðan
+        lock.release().catch(() => {});
+        return;
+      }
+      wakeLock = lock;
+      lock.addEventListener("release", () => {
+        if (wakeLock !== lock) return;
         wakeLock = null;
+        keepAwake();
       });
+      renderAwake(false);
     } catch {
-      // Safari vill stundum snertingu fyrst; reynt aftur við næstu snertingu
+      renderAwake(true);
     }
   }
-  document.addEventListener("visibilitychange", keepAwake);
+  ["visibilitychange", "fullscreenchange", "webkitfullscreenchange"].forEach((type) => {
+    document.addEventListener(type, keepAwake);
+  });
+  ["pointerup", "touchend", "click"].forEach((type) => stage.addEventListener(type, keepAwake));
+  setInterval(keepAwake, 15000);
 
   function openStage(gesture) {
     stageOpen = true;
@@ -1020,6 +1056,7 @@ export function setupPermixer() {
     } catch {}
     stage.hidden = false;
     document.documentElement.classList.add("pm-stage-on");
+    keepAwake(); // á undan fullscreen, sjá að ofan
     if (gesture) {
       const root = document.documentElement;
       try {
@@ -1028,7 +1065,6 @@ export function setupPermixer() {
       } catch {}
     }
     guardHistory();
-    keepAwake();
     renderStage();
     document.fonts?.ready.then(() => stageOpen && fitStage());
   }
@@ -1040,8 +1076,11 @@ export function setupPermixer() {
     } catch {}
     stage.hidden = true;
     document.documentElement.classList.remove("pm-stage-on");
-    wakeLock?.release().catch(() => {});
+    const lock = wakeLock;
     wakeLock = null;
+    lock?.release().catch(() => {});
+    st.awake.hidden = true;
+    awakeHidden = false;
     try {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
@@ -1084,7 +1123,6 @@ export function setupPermixer() {
   let swipedAt = 0;
   stage.addEventListener("pointerdown", (e) => {
     swipe = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    keepAwake();
   });
   stage.addEventListener("pointerup", (e) => {
     if (!swipe || e.pointerId !== swipe.id) return;
@@ -1104,7 +1142,10 @@ export function setupPermixer() {
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.pmSt === "close") closeStage();
-    else if (b.dataset.pmStStep) step(Number(b.dataset.pmStStep));
+    else if (b.dataset.pmSt === "awake") {
+      awakeHidden = true;
+      b.hidden = true;
+    } else if (b.dataset.pmStStep) step(Number(b.dataset.pmStStep));
     else if (b.dataset.pmStTr) {
       shiftKey(Number(b.dataset.pmStTr));
       renderStage();
@@ -1153,6 +1194,7 @@ export function setupPermixer() {
   document.addEventListener("keydown", (e) => {
     if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     if (stageOpen) {
+      keepAwake();
       if (STAGE_STEP[e.key]) {
         e.preventDefault();
         step(STAGE_STEP[e.key]);

@@ -112,8 +112,11 @@ lengd og hvort tækið snýr langsum eða upp á rönd). Sýnin (Bæði/Hljómar
 
 - Næsta/fyrra lag: ýta á hægri/vinstri brún, strjúka, örvatakkar eða
   PageUp/PageDown (Bluetooth-fótstig). Esc eða × lokar.
-- Skjárinn slokknar ekki á meðan (Wake Lock). Til öryggis: stilla Auto-Lock á
-  iPadinum á „Never“ fyrir tónleikana.
+- Skjárinn slokknar ekki á meðan (Wake Lock, iPadOS 16.4+). Safari veitir það
+  bara í kjölfar snertingar og `requestFullscreen` eyðir henni, svo `keepAwake`
+  verður að vera á undan. Takist það ekki birtist viðvörun neðst á skjánum.
+  Til öryggis: stilla Auto-Lock á iPadinum á „Never“ fyrir tónleikana og
+  slökkva á Low Power Mode.
 - Tækið man haminn: endurhlaðin síða opnast beint í honum.
 - „Til baka“-strok Safari lokar honum ekki (hann á eigin færslu í sögunni).
 - Síðasta tónleikaröð er geymd í tækinu. Náist Sheet-ið ekki á staðnum birtist
