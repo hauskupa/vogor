@@ -67,6 +67,8 @@
   top: 24px;
   align-self: start;
   max-height: calc(100vh - 48px);
+  /* Safari á iPad: 100vh telur með það sem slóðarstikan hylur */
+  max-height: calc(100dvh - 48px);
   overflow-y: auto;
   overscroll-behavior: contain;
   min-width: 0;
@@ -238,13 +240,25 @@
   opacity: 0.5;
 }
 
+/* Alltaf sýnilegur í breytiham: dálkurinn skrunar sér og hnappurinn var
+   annars fyrir neðan skjáinn á iPad */
 .pm-order-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-top: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--pm-line);
+  background: var(--pm-bg);
   font-size: 13px;
+}
+
+.pm-order-foot .pm-status:empty {
+  display: none;
 }
 
 .pm-save {

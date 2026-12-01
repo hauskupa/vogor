@@ -356,7 +356,7 @@ export function setupPermixer() {
     return { listed, other: songs.map((s) => s.id).filter((id) => !listed.includes(id)) };
   }
 
-  function renderNav() {
+  function renderNav(message) {
     const { listed, other } = navGroups();
     const editing = !!editOrder;
     const item = (id, i) => {
@@ -378,6 +378,11 @@ export function setupPermixer() {
           <span>${esc(titleOf(id))}</span></button>${controls}</li>`;
     };
 
+    const whoSelect = () => `<label class="pm-who">Ég er <select data-pm-who>
+            <option value="">veldu</option>
+            ${setlist.names.map((n) => `<option ${n === who.get() ? "selected" : ""}>${esc(n)}</option>`).join("")}
+          </select></label>`;
+
     let head = "";
     if (setlist) {
       const lengths = listed.map((id) => lengthSeconds(setlist.rows.get(id)?.lengd));
@@ -385,15 +390,14 @@ export function setupPermixer() {
       const total = lengths.reduce((sum, s) => sum + (s || 0), 0);
       head = `<div class="pm-songs-head">
           <span class="pm-total">${listed.length} lög · ${formatTime(total)}${missing ? ` <small>(${missing} án lengdar)</small>` : ""}</span>
-          <label class="pm-who">Ég er <select data-pm-who>
-            <option value="">veldu</option>
-            ${setlist.names.map((n) => `<option ${n === who.get() ? "selected" : ""}>${esc(n)}</option>`).join("")}
-          </select></label>
-          ${editing ? "" : `<button type="button" class="pm-link" data-pm-order="edit">Breyta röð</button>`}
+          ${whoSelect()}
+          ${editing || setlist.stale ? "" : `<button type="button" class="pm-link" data-pm-order="edit">Breyta röð</button>`}
+          ${message ? `<p class="pm-status">${esc(message)}</p>` : ""}
         </div>`;
     }
     const foot = editing
       ? `<div class="pm-order-foot">
+          ${who.get() ? "" : whoSelect()}
           <button type="button" class="pm-save" data-pm-order="save">Vista röð</button>
           <button type="button" class="pm-link" data-pm-order="cancel">Hætta við</button>
           <p class="pm-status" data-pm-el="order-status" aria-live="polite"></p>
@@ -445,8 +449,8 @@ export function setupPermixer() {
 
   function renderPer(message) {
     const row = savedRow();
-    els.per.hidden = !row;
-    if (!row) return;
+    els.per.hidden = !row || setlist.stale;
+    if (els.per.hidden) return;
     const draft = drafts.get(current.id) || row;
     FIELDS.forEach((f) => {
       field(f).value = draft[f] || "";
@@ -697,11 +701,27 @@ export function setupPermixer() {
     setlist = { ...setlist, rows, order: log.filter((row) => row.rod !== null).map((row) => row.id) };
   }
 
+  // Síðasta röðin geymd í tækinu, ef netið á tónleikastað bregst
+  function readCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(SETLIST_CACHE) || "null");
+      return c?.log && c.nofn ? c : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function cacheSetlist(log, nofn = setlist.names) {
+    try {
+      localStorage.setItem(SETLIST_CACHE, JSON.stringify({ nofn, log, kl: Date.now() }));
+    } catch {}
+  }
+
   async function loadSetlist() {
     const { key, fresh } = readKey();
     if (!key) return;
-    const show = (r) => {
-      setlist = { key, names: r.nofn };
+    const show = (r, stale) => {
+      setlist = { key, names: r.nofn, stale };
       applySetlist(r.log);
       // Án #lags í slóðinni byrjar síðan á fyrsta lagi kvöldsins. Stemin
       // hlaðast þegar ýtt er á play, eins og við fyrstu opnun.
@@ -710,27 +730,31 @@ export function setupPermixer() {
       }
       renderSong();
     };
+    // Röðin sem tækið man birtist strax, svo CMS-röðin sjáist ekki á meðan
+    // beðið er eftir Sheet-inu. Ekki er hægt að breyta neinu fyrr en nýja
+    // útgáfan er komin: annars slyppi vistun fram hjá árekstrarvörninni.
+    const cached = readCache();
+    if (cached) show(cached, true);
     try {
       const r = await call(key, { action: "lagalisti" });
       if (!r.ok) throw new Error(r.villa);
-      show(r);
-      // Síðasta röðin geymd í tækinu ef netið á tónleikastað bregst
-      try {
-        localStorage.setItem(SETLIST_CACHE, JSON.stringify({ nofn: r.nofn, log: r.log, kl: Date.now() }));
-      } catch {}
+      show(r, false);
+      cacheSetlist(r.log, r.nofn);
     } catch (err) {
-      let cached = null;
-      try {
-        cached = !err.badKey && JSON.parse(localStorage.getItem(SETLIST_CACHE) || "null");
-      } catch {}
-      if (cached?.log) {
-        show(cached);
-        els.note.hidden = false;
+      if (cached && !err.badKey) {
         const d = new Date(cached.kl);
         const p = (n) => String(n).padStart(2, "0");
         const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-        els.note.textContent = `Náði ekki í nýjustu tónleikaröðina; sýni röðina eins og hún var ${shortStamp(when)}.`;
+        renderNav(`Náði ekki í nýjustu röðina. Þetta er röðin frá ${shortStamp(when)}; endurhlaða til að breyta henni.`);
         return;
+      }
+      if (err.badKey) {
+        setlist = null;
+        try {
+          localStorage.removeItem(SETLIST_CACHE);
+        } catch {}
+        if (!byId.get(current.id) || current.missing) current = songs[0];
+        renderSong();
       }
       // Æfingasíðan virkar áfram án listans; segja bara frá ef lykillinn var nýr
       if (fresh || err.badKey) {
@@ -800,7 +824,8 @@ export function setupPermixer() {
       if (!r.ok && !r.arekstur) throw new Error(r.villa);
       applySetlist(r.log);
       editOrder = r.arekstur ? [...setlist.order] : null;
-      renderNav();
+      cacheSetlist(r.log);
+      renderNav(r.arekstur ? "" : "Röðin er vistuð.");
       renderStep();
       // Reitir lagsins sem er opið lesnir úr nýju gögnunum, nema þar sé óvistað
       if (!drafts.has(current.id)) renderPer();
@@ -871,9 +896,14 @@ export function setupPermixer() {
     const { li, ph, offset } = drag;
     const nav = els.nav;
     const box = nav.getBoundingClientRect();
-    if (y < box.top + 32) nav.scrollTop -= 12;
-    else if (y > box.bottom - 32) nav.scrollTop += 12;
-    li.style.top = `${y - box.top + nav.scrollTop - offset}px`;
+    // Brúnirnar eru þær sem sjást: dálkurinn nær út af skjánum í löngu skruni
+    const foot = nav.querySelector(".pm-order-foot").getBoundingClientRect();
+    const top = Math.max(box.top, 0);
+    const bottom = Math.min(box.bottom, foot.top, innerHeight);
+    if (y < top + 32) nav.scrollTop -= 12;
+    else if (y > bottom - 24) nav.scrollTop += 12;
+    const max = bottom - box.top + nav.scrollTop - li.offsetHeight;
+    li.style.top = `${Math.min(max, y - box.top + nav.scrollTop - offset)}px`;
 
     const ol = nav.querySelector("ol");
     const marks = [...nav.querySelectorAll("ol > li, .pm-songs-sub, ul > li")].filter((el) => el !== li && el !== ph);
@@ -1158,7 +1188,12 @@ export function setupPermixer() {
   });
 
   app.addEventListener("change", (e) => {
-    if (e.target.matches("[data-pm-who]")) who.set(e.target.value);
+    if (!e.target.matches("[data-pm-who]")) return;
+    who.set(e.target.value);
+    app.querySelectorAll("[data-pm-who]").forEach((s) => {
+      s.value = e.target.value;
+    });
+    orderStatus("");
   });
 
   window.addEventListener("beforeunload", (e) => {
@@ -1231,9 +1266,10 @@ export function setupPermixer() {
   });
 
   renderSong();
+  // Á undan sviðshamnum: geymda röðin ræður þá hvaða lag opnast
+  loadSetlist();
   try {
     if (localStorage.getItem(STAGE_KEY)) openStage(false);
   } catch {}
-  loadSetlist();
   console.log(`permixer: ${songs.length} lög`);
 }

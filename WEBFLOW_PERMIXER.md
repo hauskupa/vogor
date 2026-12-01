@@ -86,7 +86,8 @@ svo hver sem hefur opnað annan hlekkinn fær hinn líka.
   Vistað undir nafninu sem er valið í „Ég er“.
 - „Breyta röð“: lög eru dregin til á punktunum vinstra megin (mús eða fingur),
   líka niður í „Utan lagalista“ og þaðan upp á listann. ↑ ↓ færa lag, × tekur
-  það af listanum, + setur það á. „Vista röð“ vistar fyrir alla.
+  það af listanum, + setur það á. „Vista röð“ vistar fyrir alla og er
+  alltaf sýnilegt neðst í dálkinum; nafnið er valið þar ef það vantar.
 - Örvatakkar ← → fara á fyrra og næsta lag í röðinni.
 - Allt skráist í Log-flipann í Sheet-inu, með gamla og nýja gildinu.
 
@@ -119,8 +120,10 @@ lengd og hvort tækið snýr langsum eða upp á rönd). Sýnin (Bæði/Hljómar
   slökkva á Low Power Mode.
 - Tækið man haminn: endurhlaðin síða opnast beint í honum.
 - „Til baka“-strok Safari lokar honum ekki (hann á eigin færslu í sögunni).
-- Síðasta tónleikaröð er geymd í tækinu. Náist Sheet-ið ekki á staðnum birtist
-  hún samt, með athugasemd. Síðan sjálf þarf samt net til að hlaðast, svo
+- Síðasta tónleikaröð er geymd í tækinu og birtist strax, á undan svari
+  Sheet-sins. Ekki er hægt að breyta röð eða nótum fyrr en svarið er komið
+  (annars færi vistun fram hjá árekstrarvörninni). Náist Sheet-ið ekki stendur
+  geymda röðin, með athugasemd. Síðan sjálf þarf samt net til að hlaðast, svo
   best er að opna hana áður en komið er á staðinn og endurhlaða ekki.
 
 ## Deploy
