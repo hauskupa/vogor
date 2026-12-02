@@ -22,6 +22,17 @@ export function readKey() {
   return { key: lykill, fresh: nyr };
 }
 
+// Hlekkur bandsins (eða lykillinn einn) límdur inn á síðunni. Þarf þar sem
+// engin slóðarstika er, t.d. þegar síðan er opnuð af heimaskjá á iPad: þar er
+// geymslan önnur en í Safari og lykillinn farinn úr slóðinni.
+export function pasteKey(text) {
+  const t = text.trim();
+  const key = (/[?&]k=([^&#\s]+)/.exec(t)?.[1] || t).trim();
+  if (!/^[\w-]{8,}$/.test(key)) return false;
+  geyma(KEY_STORE, key);
+  return true;
+}
+
 export const who = {
   get: () => geymt(WHO_STORE),
   set: (name) => geyma(WHO_STORE, name),

@@ -90,9 +90,16 @@ svo hver sem hefur opnað annan hlekkinn fær hinn líka.
   alltaf sýnilegt neðst í dálkinum; nafnið er valið þar ef það vantar.
 - Örvatakkar ← → fara á fyrra og næsta lag í röðinni.
 - Allt skráist í Log-flipann í Sheet-inu, með gamla og nýja gildinu.
+- Röð sem er vistuð á öðru tæki birtist án endurhleðslu: síðan spyr Sheet-ið
+  á 30 sekúndna fresti og um leið og hún kemur aftur í forgrunn. Lagið sem er
+  opið helst opið. Ekkert er sótt á meðan röðinni er breytt, og lag með
+  óvistuðum reitum heldur línunni sem var breytt (svo árekstrarvörnin grípi).
+  „Röðin sótt kl. …“ efst segir hvenær síðast tókst að sækja.
 
-Án lykils virkar síðan eins og áður, í röð CMS-listans. Webflow-röðunin á
-listanum skiptir þá bara máli.
+Án lykils virkar síðan eins og áður, í röð CMS-listans, en efst stendur að
+þetta sé ekki tónleikaröðin og þar má líma hlekk bandsins. Það þarf á
+heimaskjá iPads: sú útgáfa hefur sína eigin geymslu og lykillinn er farinn úr
+slóðinni. Webflow-röðunin á listanum skiptir þá bara máli.
 
 ## Á síðunni
 
@@ -123,8 +130,12 @@ lengd og hvort tækið snýr langsum eða upp á rönd). Sýnin (Bæði/Hljómar
 - Síðasta tónleikaröð er geymd í tækinu og birtist strax, á undan svari
   Sheet-sins. Ekki er hægt að breyta röð eða nótum fyrr en svarið er komið
   (annars færi vistun fram hjá árekstrarvörninni). Náist Sheet-ið ekki stendur
-  geymda röðin, með athugasemd. Síðan sjálf þarf samt net til að hlaðast, svo
-  best er að opna hana áður en komið er á staðinn og endurhlaða ekki.
+  geymda röðin, með athugasemd, og síðan reynir aftur sjálf. Síðan sjálf þarf
+  samt net til að hlaðast, svo best er að opna hana áður en komið er á staðinn
+  og endurhlaða ekki.
+- Ný röð af öðru tæki uppfærir númerið og „Næst:“ án þess að skipta um lag.
+  Sé lagið sem er opið tekið af listanum fer hægri brúnin á lagið sem tók
+  sætið. Án lykils stendur „ekki tónleikaröðin“ við númerið.
 
 ## Deploy
 

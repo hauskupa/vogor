@@ -261,6 +261,29 @@
   display: none;
 }
 
+/* Hlekkur bandsins límdur inn. 16px: minna letur lætur Safari stækka síðuna */
+.pm-link-form {
+  display: flex;
+  gap: 6px;
+}
+
+.pm-link-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--pm-fg);
+  background: #1b1b1b;
+  border: 1px solid var(--pm-line);
+  border-radius: 4px;
+}
+
+.pm-link-form button {
+  flex: none;
+  width: auto;
+}
+
 .pm-save {
   padding: 6px 14px !important;
   border-radius: 4px;
@@ -808,6 +831,10 @@ html.pm-stage-on body {
 .pm-stage-pos {
   font-family: var(--pm-mono);
   font-size: 13px;
+}
+
+.pm-stage-pos.is-warning {
+  color: var(--pm-accent);
 }
 
 .pm-stage-title {

@@ -15,7 +15,7 @@
 // Sheet-i bandsins (permixerSetlist.js). Án hans gildir röð CMS-listans.
 
 import { createStemEngine } from "./stemEngine.js";
-import { readKey, who, call, lengthSeconds, shortStamp } from "./permixerSetlist.js";
+import { readKey, pasteKey, who, call, lengthSeconds, shortStamp } from "./permixerSetlist.js";
 import css from "./permixer.css";
 
 const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -250,6 +250,13 @@ export function setupPermixer() {
   let editOrder = null; // röðin á meðan verið er að breyta henni
   let drag = null; // lag sem er verið að draga í „Breyta röð“
   let stageOpen = false;
+  let lastAt = 0; // sæti lagsins sem er opið, ef það er tekið af listanum á meðan
+  let setlistKey = "";
+  let linkState = ""; // án lista: "nokey" | "badkey" | "loading" | "failed"
+  let syncedAt = 0; // hvenær Sheet-ið svaraði síðast
+  let syncFailed = "";
+  let saves = 0; // hækkar við vistun; svar sem lagði af stað á undan henni gildir ekki
+  let lastLog = "";
   const drafts = new Map(); // id -> óvistaðir reitir (kynning, nótur, lengd)
 
   app.innerHTML = `
@@ -393,6 +400,19 @@ export function setupPermixer() {
           ${whoSelect()}
           ${editing || setlist.stale ? "" : `<button type="button" class="pm-link" data-pm-order="edit">Breyta röð</button>`}
           ${message ? `<p class="pm-status">${esc(message)}</p>` : ""}
+          <p class="pm-status${syncFailed ? " is-warning" : ""}" data-pm-el="synced">${esc(syncText())}</p>
+        </div>`;
+    } else if (linkState) {
+      head = `<div class="pm-songs-head">
+          <p class="pm-status${linkState === "loading" ? "" : " is-warning"}" data-pm-el="link-status">${LINK_TEXT[linkState]}</p>
+          ${
+            linkState === "nokey" || linkState === "badkey"
+              ? `<form class="pm-link-form" data-pm-el="link-form">
+                  <input data-pm-el="link" placeholder="Líma hlekkinn hér" aria-label="Hlekkur bandsins" autocomplete="off" autocapitalize="off" spellcheck="false">
+                  <button type="submit" class="pm-save">Tengja</button>
+                </form>`
+              : ""
+          }
         </div>`;
     }
     const foot = editing
@@ -417,7 +437,11 @@ export function setupPermixer() {
   function neighbours() {
     const { listed } = navGroups();
     const i = listed.indexOf(current.id);
-    if (i === -1) return [null, null];
+    if (i === -1) {
+      // Á sviðinu má aldrei verða strand: lagið sem tók sætið er næst
+      return stageOpen && setlist ? [listed[lastAt - 1] || null, listed[lastAt] || null] : [null, null];
+    }
+    lastAt = i;
     return [listed[i - 1] || null, listed[i + 1] || null];
   }
 
@@ -453,7 +477,8 @@ export function setupPermixer() {
     if (els.per.hidden) return;
     const draft = drafts.get(current.id) || row;
     FIELDS.forEach((f) => {
-      field(f).value = draft[f] || "";
+      // Óbreyttur reitur látinn vera, annars hoppar bendillinn í honum
+      if (field(f).value !== (draft[f] || "")) field(f).value = draft[f] || "";
     });
     els.introHint.textContent = row.kynning.trim() ? "" : "(engin enn)";
     renderPerState(message);
@@ -691,6 +716,12 @@ export function setupPermixer() {
 
   function applySetlist(log) {
     const rows = new Map(log.map((row) => [row.id, row]));
+    // Lag með óvistuðum reitum heldur línunni sem var breytt, svo vistun þess
+    // rekist á nýrri texta frá öðrum í stað þess að skrifa yfir hann
+    drafts.forEach((_, id) => {
+      const row = setlist?.rows?.get(id);
+      if (row) rows.set(id, row);
+    });
     // Lög á listanum sem eru ekki komin í CMS fá tóma síðu með kynningu og nótum
     log.forEach((row) => {
       if (byId.has(row.id)) return;
@@ -717,54 +748,155 @@ export function setupPermixer() {
     } catch {}
   }
 
+  const LINK_TEXT = {
+    nokey: "Þetta er ekki tónleikaröðin: tækið er ekki með hlekk bandsins.",
+    badkey: "Hlekkurinn gildir ekki, svo tónleikaröðin sést ekki. Biddu Óla um nýjan.",
+    loading: "Sæki tónleikaröðina …",
+    failed: "Náði ekki í tónleikaröðina. Reyni aftur sjálfkrafa.",
+  };
+
+  function syncText() {
+    const d = new Date(syncedAt);
+    const p = (n) => String(n).padStart(2, "0");
+    const clock = `${p(d.getHours())}:${p(d.getMinutes())}`;
+    const when =
+      d.toDateString() === new Date().toDateString()
+        ? `kl. ${clock}`
+        : shortStamp(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${clock}`);
+    if (syncFailed) return `${syncFailed} Þetta er röðin frá ${when}.`;
+    return setlist.stale ? "Sæki nýjustu röðina …" : `Röðin sótt ${when}`;
+  }
+
+  function renderSynced() {
+    const p = app.querySelector('[data-pm-el="synced"]');
+    if (!p) return;
+    p.textContent = syncText();
+    p.classList.toggle("is-warning", !!syncFailed);
+  }
+
   async function loadSetlist() {
-    const { key, fresh } = readKey();
-    if (!key) return;
+    setlistKey = readKey().key;
+    if (!setlistKey) {
+      linkState = "nokey";
+      renderNav();
+      if (stageOpen) renderStageHead();
+      return;
+    }
     const show = (r, stale) => {
-      setlist = { key, names: r.nofn, stale };
+      const before = current;
+      setlist = { ...setlist, key: setlistKey, names: r.nofn, stale };
+      lastLog = JSON.stringify(r);
       applySetlist(r.log);
       // Án #lags í slóðinni byrjar síðan á fyrsta lagi kvöldsins. Stemin
       // hlaðast þegar ýtt er á play, eins og við fyrstu opnun.
       if (!location.hash && setlist.order.length && !engine.isPlaying(current.id)) {
         current = byId.get(setlist.order[0]);
       }
-      renderSong();
+      if (current !== before) renderSong();
+      else renderSetlist();
     };
     // Röðin sem tækið man birtist strax, svo CMS-röðin sjáist ekki á meðan
     // beðið er eftir Sheet-inu. Ekki er hægt að breyta neinu fyrr en nýja
     // útgáfan er komin: annars slyppi vistun fram hjá árekstrarvörninni.
     const cached = readCache();
-    if (cached) show(cached, true);
+    linkState = "loading";
+    if (cached) {
+      syncedAt = cached.kl;
+      show({ log: cached.log, nofn: cached.nofn }, true);
+    } else {
+      renderNav();
+    }
+    await syncSetlist(show);
+  }
+
+  // Ný röð af öðru tæki birtist án endurhleðslu: síðan spyr Sheet-ið á hálfrar
+  // mínútu fresti og um leið og hún kemur aftur í forgrunn. Lagið sem er opið
+  // helst opið. Ekkert er sótt á meðan röðinni er breytt hér.
+  const SYNC_EVERY = 30000;
+  let syncing = false;
+  let syncTried = 0;
+  async function syncSetlist(show) {
+    if (!setlistKey || syncing || editOrder || document.visibilityState !== "visible") return;
+    syncing = true;
+    syncTried = Date.now();
+    const at = saves;
+    let timer;
     try {
-      const r = await call(key, { action: "lagalisti" });
+      const r = await Promise.race([
+        call(setlistKey, { action: "lagalisti" }),
+        // Beiðni sem var í loftinu þegar tækið sofnaði svarar stundum aldrei
+        new Promise((_, no) => {
+          timer = setTimeout(() => no(new Error("Ekkert svar.")), 20000);
+        }),
+      ]);
       if (!r.ok) throw new Error(r.villa);
-      show(r, false);
+      if (at !== saves || editOrder) return;
+      syncedAt = Date.now();
+      syncFailed = "";
       cacheSetlist(r.log, r.nofn);
+      const fresh = { log: r.log, nofn: r.nofn };
+      if (show) show(fresh, false);
+      else if (!setlist || setlist.stale || JSON.stringify(fresh) !== lastLog) {
+        setlist = { ...setlist, key: setlistKey, names: r.nofn, stale: false };
+        lastLog = JSON.stringify(fresh);
+        applySetlist(r.log);
+        renderSetlist();
+      }
+      renderSynced();
     } catch (err) {
-      if (cached && !err.badKey) {
-        const d = new Date(cached.kl);
-        const p = (n) => String(n).padStart(2, "0");
-        const when = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-        renderNav(`Náði ekki í nýjustu röðina. Þetta er röðin frá ${shortStamp(when)}; endurhlaða til að breyta henni.`);
-        return;
-      }
       if (err.badKey) {
-        setlist = null;
-        try {
-          localStorage.removeItem(SETLIST_CACHE);
-        } catch {}
-        if (!byId.get(current.id) || current.missing) current = songs[0];
-        renderSong();
+        setlistKey = "";
+        if (show || !setlist) {
+          // Geymda röðin er ekki heldur ætluð þessum hlekk
+          setlist = null;
+          linkState = "badkey";
+          try {
+            localStorage.removeItem(SETLIST_CACHE);
+          } catch {}
+          if (!byId.get(current.id) || current.missing) current = songs[0];
+          renderSong();
+          return;
+        }
+        syncFailed = "Hlekkurinn gildir ekki lengur.";
+      } else {
+        syncFailed = "Næ ekki sambandi.";
       }
-      // Æfingasíðan virkar áfram án listans; segja bara frá ef lykillinn var nýr
-      if (fresh || err.badKey) {
-        els.note.hidden = false;
-        els.note.textContent = err.badKey
-          ? "Hlekkurinn gildir ekki, svo tónleikaröðin sést ekki. Biddu Óla um nýjan."
-          : "Náði ekki í tónleikaröðina. Reyndu að endurhlaða síðuna.";
+      if (setlist) renderSynced();
+      else {
+        linkState = "failed";
+        renderNav();
       }
+    } finally {
+      clearTimeout(timer);
+      syncing = false;
     }
   }
+
+  // Listinn teiknaður upp á nýtt án þess að hrófla við laginu sem er opið
+  function renderSetlist() {
+    renderNav();
+    renderStep();
+    renderPer();
+    els.title.textContent = titleOf(current.id);
+    if (stageOpen) renderStageHead();
+  }
+
+  function syncSoon() {
+    if (Date.now() - syncTried > 3000) syncSetlist();
+  }
+  document.addEventListener("visibilitychange", syncSoon);
+  ["pageshow", "focus", "online"].forEach((type) => window.addEventListener(type, syncSoon));
+  setInterval(syncSoon, SYNC_EVERY);
+
+  els.nav.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (pasteKey(e.target.querySelector("input").value)) {
+      loadSetlist();
+      return;
+    }
+    const p = els.nav.querySelector('[data-pm-el="link-status"]');
+    if (p) p.textContent = "Þetta er ekki hlekkur bandsins. Hann endar á ?k= og löngum kóða.";
+  });
 
   async function saveSong() {
     const row = savedRow();
@@ -778,6 +910,7 @@ export function setupPermixer() {
     const reitir = Object.fromEntries(changed.map((f) => [f, field(f).value]));
     els.save.disabled = true;
     els.status.textContent = "Vista …";
+    saves += 1;
     try {
       const r = await call(setlist.key, { action: "lagVista", id, hver: who.get(), breytt: row.breytt, reitir });
       if (r.arekstur) {
@@ -789,6 +922,7 @@ export function setupPermixer() {
       if (!r.ok) throw new Error(r.villa);
       setlist.rows.set(id, r.lag);
       drafts.delete(id);
+      saves += 1;
       if (current.id === id) renderPer();
       renderNav();
     } catch (err) {
@@ -814,6 +948,7 @@ export function setupPermixer() {
       return;
     }
     orderStatus("Vista …");
+    saves += 1;
     try {
       const r = await call(setlist.key, {
         action: "rodVista",
@@ -822,6 +957,10 @@ export function setupPermixer() {
         rod: after.map((id) => ({ id, lag: titleOf(id) })),
       });
       if (!r.ok && !r.arekstur) throw new Error(r.villa);
+      saves += 1;
+      syncedAt = Date.now();
+      syncFailed = "";
+      lastLog = JSON.stringify({ log: r.log, nofn: setlist.names });
       applySetlist(r.log);
       editOrder = r.arekstur ? [...setlist.order] : null;
       cacheSetlist(r.log);
@@ -850,6 +989,7 @@ export function setupPermixer() {
       editOrder = null;
       renderNav();
       renderStep();
+      syncSoon();
     } else if (d.pmOrder === "save") saveOrder();
     else if (d.pmMove) {
       const i = editOrder.indexOf(d.pmMove);
@@ -988,16 +1128,23 @@ export function setupPermixer() {
     [...stage.querySelectorAll("[data-pm-st]")].map((el) => [el.dataset.pmSt.replace(/-(\w)/g, (_, c) => c.toUpperCase()), el])
   );
 
-  function renderStage() {
+  function renderStageHead() {
     const { listed } = navGroups();
     const at = listed.indexOf(current.id);
     const [prev, next] = neighbours();
     st.pos.textContent = at === -1 ? "–" : `${String(at + 1).padStart(2, "0")} / ${listed.length}`;
+    // Án lykils er þetta röð CMS-listans, ekki kvöldsins
+    st.pos.classList.toggle("is-warning", !setlist && linkState !== "loading");
+    if (!setlist && linkState !== "loading") st.pos.textContent += " · ekki tónleikaröðin";
     st.title.textContent = titleOf(current.id);
     st.key.textContent = keyLabel("±0");
     st.next.textContent = next ? `Næst: ${titleOf(next)}` : at === listed.length - 1 ? "Síðasta lag" : "";
     st.prev.hidden = !prev;
     st.nextEdge.hidden = !next;
+  }
+
+  function renderStage() {
+    renderStageHead();
     fillSections(st.body, current, false);
     if (current.sections.length) {
       fitStage();
