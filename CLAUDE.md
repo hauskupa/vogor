@@ -22,6 +22,11 @@ hub-repo-inu (`vinnusvaedi/`, sjá `vogor-releases/` og `per-jolatonleikar/`).
 - `src/per/spjald.js` + `spjald.css`: smáauglýsingaspjald Per, eina útgáfan.
   `dist/per-spjald.js` er fyrir PNG-teikningu í
   `per-jolatonleikar/spjold/smaauglysingar.py`.
+- `dist/heilsa.js`: heilsusíðan á /olafur/heilsa2 (Morgunplan). **Ekki byggð hér**:
+  frumritið og prófin eru í `garmin-dashboard/webflow-embed.html` og
+  `node vogor_utgafa.cjs` þar skrifar skrána hingað. Slóðin á Apps Script (heilsugögnin)
+  er bara í Webflow-embed-inu (`data-api`), aldrei hér. `src/heilsa/hledsla.js` →
+  `dist/heilsa-hledsla.js` sækir hana á nýjasta commit, eins og Nafir-hleðslan.
 - `workers/audio-proxy/`: Cloudflare-worker sem album mixerinn sækir Dropbox-hljóð
   í gegnum (bara Dropbox-hlekkir leyfðir). Á **stafraennhakon@gmail.com**-reikningnum
   (ekki shakon); `account_id` er fest í `wrangler.toml`. Uppfært með
@@ -37,6 +42,8 @@ hub-repo-inu (`vinnusvaedi/`, sjá `vogor-releases/` og `per-jolatonleikar/`).
    (fest á commit), sem sækir `dist/nafir.js` á nýjasta commit á main. **Push á
    main fer því strax í loftið þar.** Prófa á grein fyrst og opna síðuna með
    `?nafir=<sha>`. Undantekning: pressusíðan er föst á commit (miðlar eru með hlekkina).
+4. Heilsusíðan sama: `node vogor_utgafa.cjs` í garmin-dashboard, svo commit og push hér.
+   Prófa eða fara til baka með `?heilsa=<sha>`.
 
 `@main` er ekki notað: jsDelivr getur verið klukkutímum á eftir með það og purge
 lagar það ekki.

@@ -52,6 +52,17 @@ const VERK = [
     outfile: "dist/nafir-hledsla.js",
     logLevel: "warning",
   },
+
+  // Hleðsla heilsusíðunnar (/olafur/heilsa2), sama aðferð. dist/heilsa.js sjálf
+  // kemur úr garmin-dashboard (vogor_utgafa.cjs), ekki úr þessu build-i
+  {
+    entryPoints: ["src/heilsa/hledsla.js"],
+    minify: true,
+    format: "iife",
+    target: ["es2020"],
+    outfile: "dist/heilsa-hledsla.js",
+    logLevel: "warning",
+  },
 ];
 
 if (VAKA) {
