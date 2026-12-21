@@ -39,6 +39,17 @@ const VERK = [
   // Nafir-síðurnar. Sjá src/nafir/index.js
   { ...GRUNNUR, entryPoints: ["src/nafir/index.js"], format: "iife", outfile: "dist/nafir.js" },
 
+  // Afmælissíðurnar /oli50, /oli50-skjar og /oli50-stjorn. Sjá src/oli50/index.js.
+  // Letrið og myndin fara inn í skrána, svo sourcemap yrði stærra en kóðinn
+  {
+    ...GRUNNUR,
+    entryPoints: ["src/oli50/index.js"],
+    format: "iife",
+    outfile: "dist/oli50.js",
+    sourcemap: false,
+    loader: { ...GRUNNUR.loader, ".woff2": "dataurl", ".webp": "dataurl" },
+  },
+
   // Spjaldið hjá Per fyrir PNG-teikningu í per-jolatonleikar/spjold/smaauglysingar.py
   { ...GRUNNUR, entryPoints: ["src/per/teikna.js"], format: "iife", outfile: "dist/per-spjald.js", sourcemap: false },
 

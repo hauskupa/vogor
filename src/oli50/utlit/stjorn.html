@@ -1,0 +1,29 @@
+<main class="o5-wrap o5-mjott">
+  <p class="o5-raesir" data-o="raesir" role="status" hidden>Ekkert samband, reyni aftur…</p>
+
+  <section data-o="inn" hidden>
+    <h1><svg data-teikn="stjarna"></svg>Samþykkt kveðja</h1>
+    <form data-o="inn-form" method="post">
+      <label>Netfang<input name="email" type="email" autocomplete="username" autocapitalize="none" required></label>
+      <label>Lykilorð<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="o5-villa" data-o="inn-villa" role="alert" hidden></p>
+      <button type="submit" class="o5-takki" data-o="inn-takki">Skrá inn</button>
+    </form>
+  </section>
+
+  <div data-o="stjorn" hidden>
+    <header class="o5-stjorn-haus">
+      <span data-o="hver"></span>
+      <button type="button" data-o="ut">Skrá út</button>
+    </header>
+    <p class="o5-villa" data-o="samband" role="status" hidden></p>
+
+    <h1><svg data-teikn="stjarna"></svg>Bíða <span class="o5-fjoldi" data-o="bidur-fjoldi">0</span></h1>
+    <p data-o="tomt">Engar kveðjur bíða. Nýjar birtast hér sjálfkrafa.</p>
+    <div data-o="bidur"></div>
+
+    <details><summary>Á skjánum <span class="o5-fjoldi" data-o="samthykkt-fjoldi">0</span></summary><div data-o="samthykkt"></div></details>
+    <details data-o="einka-hluti" hidden><summary>Einkakveðjur <span class="o5-fjoldi" data-o="einka-fjoldi">0</span></summary><div data-o="einka"></div></details>
+    <details><summary>Hafnað <span class="o5-fjoldi" data-o="hafnad-fjoldi">0</span></summary><div data-o="hafnad"></div></details>
+  </div>
+</main>

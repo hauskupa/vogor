@@ -1,0 +1,30 @@
+/* /oli50-skjar. 16:9 svið sem fyllir gluggann, cqw = 1% af breidd þess */
+html.o5-kyrr,html.o5-kyrr body{height:100%;overflow:hidden}
+.o5-skjar{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:#0c0c0c;cursor:none}
+html:not(.o5-dokkt) .o5-skjar{background:var(--o5-blad)}
+.o5-skjar.o5-vakandi{cursor:default}
+.o5 .o5-svid{position:relative;container-type:inline-size;width:min(100vw,177.7778vh);aspect-ratio:16/9;overflow:hidden;background:var(--o5-blad)}
+.o5 .o5-svid::after{position:absolute}
+.o5 .o5-svid-innra{position:absolute;inset:5% 4.6%;display:flex;flex-direction:column}
+.o5 .o5-svid-haus{display:flex;align-items:center;gap:1.5cqw;padding-bottom:1.3cqw;border-bottom:.18cqw solid currentColor;font:400 1.9cqw/1 "O5 Mono",monospace;letter-spacing:.055em;text-transform:uppercase}
+.o5 .o5-svid-haus svg{width:11cqw;margin-top:-.9cqw}
+.o5 .o5-svid-haus span:last-child{margin-left:auto}
+.o5 .o5-svid-midja{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 21cqw;align-items:center;gap:4cqw;margin:1.6cqw 0}
+.o5 .o5-tilvitnun{overflow-wrap:anywhere;font-size:var(--staerd,4cqw)}
+.o5 .o5-tilvitnun blockquote{font-weight:700;line-height:1.13;letter-spacing:-.035em;text-wrap:pretty}
+.o5 .o5-tilvitnun p{margin-top:.5em;color:var(--o5-ryd);font-size:max(.52em,2cqw);font-weight:700;line-height:1.2;letter-spacing:-.02em}
+.o5 .o5-svid figure svg{width:100%;height:auto}
+.o5 .o5-svid figcaption{margin-top:1.1cqw;font-size:2.15cqw;font-weight:700;line-height:1.2;letter-spacing:-.035em;text-align:center}
+.o5 .o5-svid-fotur{display:flex;align-items:center;gap:1.15cqw;font:400 1.4cqw/1 "O5 Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.o5 .o5-svid-fotur svg{width:2.6cqw;color:var(--o5-litur)}
+.o5 .o5-svid-fotur::after{content:"";flex:1;border-top:.16cqw solid}
+@keyframes o5-inn{from{opacity:0;transform:translateY(1cqw)}to{opacity:1;transform:none}}
+.o5 .o5-inn{animation:o5-inn .6s ease-out}
+
+.o5 .o5-styring{position:absolute;left:50%;bottom:14px;z-index:20;display:flex;align-items:center;gap:6px;max-width:calc(100% - 28px);padding:6px 10px;border:1px solid var(--o5-lina);border-radius:8px;background:var(--o5-blad);font-size:15px;opacity:0;transform:translateX(-50%);transition:opacity .25s;pointer-events:none}
+.o5-vakandi .o5-styring,.o5 .o5-styring:focus-within{opacity:1;pointer-events:auto}
+.o5 .o5-styring button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 10px;border-radius:4px;font-weight:700;white-space:nowrap}
+.o5 .o5-styring button:hover{color:var(--o5-ryd)}
+.o5 .o5-styring>span{white-space:nowrap}
+.o5 .o5-stada{overflow:hidden;margin:0 10px;color:var(--o5-dauft);text-overflow:ellipsis}
+.o5 .o5-vandi{color:var(--o5-ryd);font-weight:700}

@@ -1,0 +1,53 @@
+/* Óli 50, sameiginlegt. Allt undir .o5 svo stílar vefsins (Webflow) nái ekki inn
+   og þessir ekki út. Útlitið er úr frumgerðinni Oli-50.html. */
+html.o5-sida{
+  color-scheme:light;
+  --o5-blad:#f6f2e8;--o5-blek:#1c1c19;--o5-dauft:#625f57;--o5-lina:#c6c2b7;--o5-reitur:#fcf9f1;
+  --o5-litur:#ed4824;--o5-ryd:#b63518;
+  --o5-korn:url("data:image/svg+xml,%3Csvg width='175' height='175' viewBox='0 0 175 175' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.95' d='M0 0h175v175H0z'/%3E%3C/svg%3E");
+  --o5-slit:url("data:image/svg+xml,%3Csvg width='240' height='240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.39' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -6 -4 -1 0 7.95'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h240v240H0z'/%3E%3C/svg%3E");
+}
+html.o5-dokkt{
+  color-scheme:dark;
+  --o5-blad:#1c1c1a;--o5-blek:#f6f0df;--o5-dauft:#bfb9ab;--o5-lina:#514f47;--o5-reitur:#262623;
+  --o5-litur:#ff5832;--o5-ryd:#ff7858;
+}
+html.o5-sida,html.o5-sida body{background:var(--o5-blad);margin:0;min-height:100%}
+/* Kökuborðinn (GTM) á ekki heima hér og færi yfir tjaldið. Án svars er ekkert mælt */
+html.o5-sida #vogor-kokur{display:none!important}
+
+.o5{color:var(--o5-blek);font:17px/1.5 "O5 DM",Arial,sans-serif;letter-spacing:normal;text-align:left;-webkit-font-smoothing:antialiased}
+.o5 *,.o5 ::before,.o5 ::after{box-sizing:border-box}
+.o5 [hidden]{display:none!important}
+.o5 h1,.o5 h2,.o5 h3,.o5 p,.o5 ol,.o5 form,.o5 figure,.o5 blockquote{margin:0;padding:0;border:0;color:inherit;font-size:inherit;line-height:inherit}
+.o5 b,.o5 strong{font-weight:700}
+.o5 button,.o5 input,.o5 textarea{font:inherit;color:inherit;letter-spacing:inherit}
+.o5 button{margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.o5 button:disabled{opacity:.45;cursor:default}
+.o5 :focus-visible{outline:3px solid var(--o5-ryd);outline-offset:3px}
+.o5 svg{display:block;flex:none}
+.o5 img{max-width:none}
+.o5-gestir::after,.o5-stjorn::after,.o5-svid::after{content:"";position:fixed;inset:0;z-index:10;pointer-events:none;background:var(--o5-korn);opacity:.19;mix-blend-mode:multiply}
+.o5-dokkt .o5-gestir::after,.o5-dokkt .o5-stjorn::after,.o5-dokkt .o5-svid::after{mix-blend-mode:screen;opacity:.095}
+
+.o5 .o5-wrap{width:min(89.5%,1080px);margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+.o5 .o5-mjott{max-width:640px}
+.o5 .o5-slitid{-webkit-mask-image:var(--o5-slit);mask-image:var(--o5-slit)}
+.o5 .o5-teikn{width:1.2em;height:1.2em}
+.o5 h2,.o5-stjorn h1{display:flex;align-items:center;gap:.3em;font:700 clamp(28px,8.5vw,50px)/1.15 "O5 Oswald",Impact,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+.o5 h2>svg,.o5-stjorn h1>svg{width:.85em;color:var(--o5-litur)}
+
+.o5 .o5-takki{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;min-height:52px;padding:12px 20px;border:1px solid var(--o5-blek);border-radius:4px;background:var(--o5-blek);color:var(--o5-blad);font-size:16px;font-weight:700;line-height:1.3;text-align:left;transition:transform .15s,background .15s}
+.o5 .o5-takki:active{transform:translateY(2px)}
+.o5 .o5-takki-litill{background:none;color:var(--o5-blek);border-color:var(--o5-dauft)}
+.o5 .o5-takki[aria-busy]{opacity:.6}
+@media(hover:hover){.o5 .o5-takki:not(:disabled):hover{background:var(--o5-ryd);border-color:var(--o5-ryd);color:var(--o5-blad)}}
+
+.o5 form{display:grid;gap:19px;min-width:0}
+.o5 label{display:block;margin:0;font-size:16px;font-weight:700}
+.o5 input:not([type=checkbox]),.o5 textarea{display:block;width:100%;min-width:0;height:auto;margin:7px 0 0;padding:13px 15px;border:1px solid var(--o5-dauft);border-radius:4px;background:var(--o5-reitur);font-size:17px;font-weight:400;line-height:1.45}
+.o5 textarea{min-height:138px;resize:vertical}
+.o5 [aria-invalid=true]{border-color:var(--o5-litur)!important;box-shadow:0 0 0 1px var(--o5-litur)}
+.o5 ::placeholder{color:var(--o5-dauft);opacity:.85}
+.o5 .o5-villa{padding:6px 14px;border-left:3px solid var(--o5-litur);font-size:16px}
+@media(prefers-reduced-motion:reduce){.o5 *{transition:none!important;animation:none!important}}

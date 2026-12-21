@@ -1,0 +1,67 @@
+<main class="o5-wrap">
+  <header class="o5-hero">
+    <div class="o5-prent">
+      <p class="o5-yfir">Afmælistónleikar</p>
+      <h1 class="o5-slitid" aria-label="Óli 50">
+        <svg class="o5-breitt" data-teikn="oli50"></svg>
+        <svg class="o5-stafli" data-teikn="oli50stafli"></svg>
+      </h1>
+      <div class="o5-mynd" aria-hidden="true">
+        <div class="o5-sol o5-slitid"></div>
+        <img class="o5-hljodnemi" data-o="mynd" alt="">
+        <svg class="o5-hrop" data-teikn="hrop"></svg>
+        <svg class="o5-stjarna o5-slitid" data-teikn="stjarna"></svg>
+        <svg class="o5-smastjarna" data-teikn="stjarna"></svg>
+      </div>
+    </div>
+    <div class="o5-upplysingar">
+      <p class="o5-hvenaer">
+        <span><svg class="o5-teikn" data-teikn="dagatal"></svg><time data-o="dagur"></time></span>
+        <span><svg class="o5-teikn" data-teikn="stadur"></svg><b data-o="stadur"></b></span>
+      </p>
+      <p class="o5-timi" data-o="timi" hidden></p>
+      <p class="o5-inngangur" data-o="inngangur"></p>
+      <button type="button" class="o5-takki" data-o="nidur">Sendu Óla kveðju <svg class="o5-teikn" data-teikn="nidur"></svg></button>
+    </div>
+  </header>
+
+  <section class="o5-dagskra" aria-labelledby="o5-dagskra">
+    <h2 id="o5-dagskra"><svg data-teikn="stjarna"></svg>Dagskrá kvöldsins</h2>
+    <div class="o5-hlutar">
+      <section data-o="hluti1">
+        <h3><span aria-hidden="true">A</span><b data-nafn></b></h3>
+        <ol></ol>
+      </section>
+      <p class="o5-hle"><span><svg class="o5-teikn" data-teikn="hle"></svg>Hlé</span></p>
+      <section data-o="hluti2">
+        <h3><span aria-hidden="true">B</span><b data-nafn></b></h3>
+        <ol></ol>
+      </section>
+    </div>
+    <p class="o5-kynnir" data-o="kynnir"></p>
+  </section>
+
+  <section class="o5-kvedja" data-o="kvedja" aria-labelledby="o5-kvedja">
+    <h2 id="o5-kvedja"><svg data-teikn="stjarna"></svg>Sendu Óla kveðju</h2>
+    <form data-o="form" novalidate>
+      <label>Nafn<input name="nafn" type="text" autocomplete="name" placeholder="Nafnið þitt"></label>
+      <label>Kveðja eða minning<textarea name="skilabod" rows="5" placeholder="Manstu þegar…"></textarea></label>
+      <p class="o5-teljari" data-o="teljari" aria-live="polite"></p>
+      <label class="o5-hak"><input name="birta" type="checkbox"><span>Má birta kveðjuna á skjánum í salnum</span></label>
+      <div class="o5-falid" aria-hidden="true"><label>Ekki fylla þetta út<input name="vefsida" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <p class="o5-villa" data-o="villa" role="alert" hidden></p>
+      <button type="submit" class="o5-takki" data-o="senda"><span data-o="senda-merki">Senda kveðju</span> <svg class="o5-teikn" data-teikn="senda"></svg></button>
+    </form>
+    <div class="o5-takk" data-o="takk" tabindex="-1" role="status" hidden>
+      <h3>Takk fyrir kveðjuna!</h3>
+      <p data-o="takk-texti"></p>
+      <button type="button" class="o5-takki o5-takki-litill" data-o="adra">Senda aðra kveðju</button>
+    </div>
+  </section>
+
+  <aside class="o5-gjafir">
+    <p><b>Engar gjafir, takk.</b> <span data-o="pukk">En ef þú vilt leggja í púkk upp í kvöldið…</span></p>
+    <p class="o5-aur" data-o="aur-rod">Aur <span data-o="aur"></span>
+      <button type="button" data-o="afrita"><svg class="o5-teikn" data-teikn="afrita"></svg><b data-o="afrita-merki" aria-live="polite">Afrita</b></button></p>
+  </aside>
+</main>

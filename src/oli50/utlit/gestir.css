@@ -1,0 +1,78 @@
+/* /oli50. Sími fyrst, tölva í lokin. vw en ekki cqw svo eldri símar ráði við það */
+.o5 .o5-hero{position:relative;padding-bottom:30px;border-bottom:2px solid var(--o5-blek)}
+.o5 .o5-prent{position:relative;height:calc(55vw + 44px);overflow:hidden;border-bottom:1.5px solid var(--o5-blek)}
+.o5 .o5-yfir{display:flex;align-items:center;gap:.8em;padding-top:max(22px,env(safe-area-inset-top));font:400 clamp(11px,3vw,15px)/1.3 "O5 Mono",monospace;letter-spacing:.13em;text-transform:uppercase;-webkit-text-stroke:.45px}
+.o5 .o5-yfir::before{content:"";width:2.7em;height:3px;background:var(--o5-litur)}
+.o5 .o5-hero h1{position:absolute;left:0;bottom:4.4vw;width:31vw;color:var(--o5-blek)}
+.o5 .o5-hero h1 svg{width:100%;height:auto}
+.o5 .o5-breitt{display:none}
+.o5 .o5-mynd{position:absolute;right:-1%;bottom:0;width:60%;height:86%;pointer-events:none}
+.o5 .o5-sol{position:absolute;top:8%;left:10%;width:88%;padding-top:88%;border-radius:50%;background:var(--o5-litur);transform:rotate(23deg)}
+.o5 .o5-hljodnemi{position:absolute;left:13%;bottom:-10%;width:87%;height:auto;transform:rotate(-7deg);transform-origin:50% 65%}
+.o5 .o5-hrop{position:absolute;top:5%;left:-3%;width:11%;transform:rotate(-9deg)}
+.o5 .o5-stjarna{position:absolute;top:3%;right:3%;width:12%;transform:rotate(9deg)}
+.o5 .o5-smastjarna{position:absolute;left:1%;bottom:9%;width:7%;color:var(--o5-litur);transform:rotate(-15deg)}
+
+.o5 .o5-upplysingar{padding-top:20px}
+.o5 .o5-hvenaer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:clamp(14px,4vw,19px);font-weight:700;letter-spacing:-.02em}
+.o5 .o5-hvenaer span{display:flex;align-items:center;gap:.45em}
+.o5 .o5-timi{margin-top:6px;font-size:16px;font-weight:700}
+.o5 .o5-inngangur{margin:8px 0 20px;font-size:clamp(15px,4vw,18px)}
+
+.o5 .o5-dagskra{padding:32px 0 35px;border-bottom:2px solid var(--o5-blek)}
+.o5 .o5-hlutar{margin-top:25px}
+.o5 .o5-dagskra h3,.o5 .o5-hle{font:400 13px/1.3 "O5 Mono",monospace;letter-spacing:.115em;text-transform:uppercase;-webkit-text-stroke:.35px}
+.o5 .o5-dagskra h3{display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1.5px solid var(--o5-blek)}
+.o5 .o5-dagskra h3 b{font-weight:400}
+.o5 .o5-dagskra h3 span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--o5-blek);color:var(--o5-blad);font:700 14px/1 "O5 DM",sans-serif;letter-spacing:0;-webkit-text-stroke:0}
+.o5 .o5-dagskra ol{list-style:none}
+.o5 .o5-dagskra li{display:flex;align-items:baseline;gap:15px;margin:0;padding:12px 0;border-bottom:1px solid var(--o5-lina);font-size:clamp(17px,5vw,23px);font-weight:700;line-height:1.32;letter-spacing:-.03em}
+.o5 .o5-dagskra li::before{content:attr(data-numer);color:var(--o5-ryd);font:400 14px "O5 Mono",monospace;letter-spacing:0;-webkit-text-stroke:.35px}
+.o5 .o5-hle{display:flex;align-items:center;gap:15px;margin:20px 0;color:var(--o5-dauft)}
+.o5 .o5-hle::before,.o5 .o5-hle::after{content:"";flex:1;border-top:1px dashed var(--o5-lina)}
+.o5 .o5-hle span{display:flex;align-items:center;gap:7px}
+.o5 .o5-kynnir{margin-top:22px;font-weight:700}
+
+.o5 .o5-kvedja{padding:32px 0;scroll-margin-top:0}
+.o5 .o5-kvedja h2{margin-bottom:24px}
+.o5 .o5-teljari{margin:-12px 0 -8px;color:var(--o5-dauft);font-size:14px;text-align:right}
+.o5 .o5-teljari:empty{display:none}
+.o5 .o5-hak{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:400;cursor:pointer}
+.o5 .o5-hak input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--o5-ryd);cursor:pointer}
+.o5 .o5-falid{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.o5 .o5-takk{display:grid;gap:14px;padding:20px;border:1.5px solid var(--o5-blek);border-radius:4px;outline:0}
+.o5 .o5-takk h3{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.o5 .o5-takk .o5-takki{justify-content:center;margin-top:4px}
+
+.o5 .o5-gjafir{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 25px;padding:23px 0 40px;border-top:1px dashed var(--o5-dauft);color:var(--o5-dauft);font-size:15px}
+.o5 .o5-aur{display:flex;align-items:center;gap:9px}
+.o5 .o5-aur span{font:15px "O5 Mono",monospace;letter-spacing:.03em;user-select:all;-webkit-user-select:all}
+.o5 .o5-aur button{display:flex;align-items:center;gap:6px;min-height:44px;padding:5px 12px;border:1px solid var(--o5-lina);border-radius:4px;font-size:14px}
+
+@media(min-width:760px){
+  .o5 .o5-hero{min-height:min(45vw,490px);padding:min(5vw,54px) 0 min(5vw,56px);overflow:hidden}
+  .o5 .o5-prent{position:static;height:auto;overflow:visible;border:0}
+  .o5 .o5-prent>p,.o5 .o5-prent>h1,.o5 .o5-upplysingar{width:54%}
+  .o5 .o5-yfir{padding:0;font-size:clamp(13px,1.3vw,16px)}
+  .o5 .o5-hero h1{position:static;width:44%;margin:12px 0 min(2.4vw,26px)}
+  .o5 .o5-breitt{display:block}
+  .o5 .o5-stafli{display:none}
+  .o5 .o5-mynd{right:0;width:48%;height:100%}
+  .o5 .o5-sol{top:12%;left:8.5%;width:83%;padding-top:83%}
+  .o5 .o5-hljodnemi{top:7.8%;bottom:auto;left:12%;width:auto;height:102%}
+  .o5 .o5-hrop{top:9%;left:-5%}
+  .o5 .o5-stjarna{top:8%;right:8%}
+  .o5 .o5-smastjarna{bottom:15%;width:6%}
+  .o5 .o5-upplysingar{padding:0}
+  .o5 .o5-hvenaer{justify-content:flex-start;gap:4px 26px;font-size:clamp(15px,1.7vw,21px)}
+  .o5 .o5-inngangur{margin-bottom:26px}
+  .o5 .o5-upplysingar .o5-takki,.o5 .o5-kvedja .o5-takki{width:auto;justify-self:start}
+  .o5 .o5-dagskra{padding:42px 0 46px}
+  .o5 .o5-hlutar{display:grid;grid-template-columns:1fr 90px 1fr}
+  .o5 .o5-hle{flex-direction:column;margin:0}
+  .o5 .o5-hle::before,.o5 .o5-hle::after{border-top:0;border-left:1px dashed var(--o5-lina)}
+  .o5 .o5-hle span{flex-direction:column}
+  .o5 .o5-kvedja{display:grid;grid-template-columns:.8fr 1.2fr;align-items:start;gap:5%;padding:54px 0 60px}
+  .o5 .o5-kvedja h2{align-items:flex-start}
+  .o5 .o5-kvedja h2 svg{margin-top:.15em}
+}

@@ -19,6 +19,11 @@ hub-repo-inu (`vinnusvaedi/`, sjá `vogor-releases/` og `per-jolatonleikar/`).
   köll á Apps Script. Allar síður sem tala við Sheet nota þetta.
 - `src/nafir/` → `dist/nafir.js`: Nafir-síðurnar (stada, birta, stjorn, pressa)
   og Per-yfirlesturinn (`src/per/yfirlestur.js`). HTML síðnanna er í `*.html`.
+- `src/oli50/` → `dist/oli50.js`: afmælissíðurnar /oli50, /oli50-skjar og
+  /oli50-stjorn (30. janúar 2027). Útlitið er í `utlit/`, dagskráin í `gogn.js`.
+  Embed-in eru fest á commit. Gagnagrunnur, embed og próf eru í
+  `vinnusvaedi/oli50/` (sjá `HANDOFF.md` þar). Supabase-slóðin, lykillinn og
+  Aur-númerið eru bara í embed-inu, aldrei hér.
 - `src/per/spjald.js` + `spjald.css`: smáauglýsingaspjald Per, eina útgáfan.
   `dist/per-spjald.js` er fyrir PNG-teikningu í
   `per-jolatonleikar/spjold/smaauglysingar.py`.

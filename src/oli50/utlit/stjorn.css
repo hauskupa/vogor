@@ -1,0 +1,22 @@
+/* /oli50-stjorn. Notuð í síma í dimmum sal: stórir takkar og stór texti */
+.o5-stjorn .o5-wrap{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:60px}
+.o5-stjorn h1{margin-bottom:18px;font-size:clamp(28px,8vw,42px)}
+.o5 .o5-stjorn-haus{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;padding-bottom:8px;border-bottom:1.5px solid var(--o5-blek);font-weight:700}
+.o5 .o5-stjorn-haus button{min-height:44px;color:var(--o5-dauft);font-size:15px}
+.o5-stjorn .o5-villa{margin-bottom:18px}
+.o5 .o5-fjoldi{display:inline-block;min-width:1.7em;padding:.15em .4em;border-radius:1em;background:var(--o5-litur);color:#1c1c19;font:700 15px/1.4 "O5 DM",Arial,sans-serif;letter-spacing:0;text-align:center}
+.o5 .o5-spjald{padding:18px 0 20px;border-top:1px solid var(--o5-lina);overflow-wrap:anywhere}
+.o5 .o5-spjald-haus{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:4px}
+.o5 .o5-spjald h3{font-size:18px;font-weight:700;line-height:1.3}
+.o5 .o5-spjald time{flex:none;color:var(--o5-dauft);font-size:14px}
+.o5 .o5-spjald p{white-space:pre-line}
+.o5 .o5-merki{display:inline-block;margin:2px 0 8px;padding:3px 10px;border-radius:4px;background:var(--o5-litur);color:#1c1c19;font-size:14px}
+.o5 .o5-takkar{display:flex;gap:10px;margin-top:14px}
+.o5 .o5-takkar .o5-takki{flex:1;justify-content:center;text-align:center}
+.o5 details{margin-top:14px;border-top:1.5px solid var(--o5-blek)}
+.o5 summary{display:flex;align-items:center;gap:10px;min-height:56px;font-size:18px;font-weight:700;list-style:none;cursor:pointer}
+.o5 summary::-webkit-details-marker{display:none}
+.o5 summary::after{content:"+";margin-left:auto;font:24px "O5 Mono",monospace}
+.o5 details[open] summary::after{content:"−"}
+.o5 details .o5-fjoldi{background:none;box-shadow:inset 0 0 0 1px var(--o5-dauft);color:inherit}
+.o5 details .o5-spjald:first-child{border-top:0;padding-top:4px}
