@@ -1,6 +1,6 @@
 // /oli50: boðskortið, dagskráin, kveðjuformið og gjafaborðið.
 import html from "./utlit/gestir.html";
-import mynd from "./utlit/hljodnemi.webp";
+import mynd from "./utlit/tre.webp";
 import { KVOLDID, DAGSKRA, PAKKAR, MORK } from "./gogn.js";
 import { ny, takki, setjaUpp, afrita } from "./hjalp.js";
 import { fyllaTeikningar } from "./utlit/teikn.js";

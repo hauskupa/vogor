@@ -15,7 +15,6 @@ const linur = (d) => ["0 0 24 24", `<g fill="none" stroke="currentColor" stroke-
 const TEIKN = {
   oli50: ["0 0 923 388", `${OLI}<g transform="translate(503 77)">${FIMMTIU}</g>`],
   stjarna: ["0 0 60 60", '<path d="M30 0V60M0 30H60M15 4L45 56M4 15L56 45M45 4L15 56M56 15L4 45" fill="none" stroke="currentColor" stroke-width="7.5"/>'],
-  hrop: ["0 0 70 80", '<path fill="currentColor" d="M59 37 35 4 48 0 66 35ZM47 55 3 38 12 25 51 48ZM42 71 2 80 0 66 41 65Z"/>'],
   qr: ["0 0 37 37", `<path fill="#fff" d="M0 0h37v37H0z"/><path fill="#111" shape-rendering="crispEdges" d="${QR}"/>`],
   dagatal: linur('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4m9-4v4M3 10.5h18"/>'),
   stadur: linur('<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>'),
