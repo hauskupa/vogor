@@ -16,13 +16,13 @@
       </p>
       <p class="o5-timi" data-o="timi" hidden></p>
       <p class="o5-inngangur" data-o="inngangur"></p>
-      <button type="button" class="o5-takki" data-o="nidur">Sendu Óla kveðju <svg class="o5-teikn" data-teikn="nidur"></svg></button>
-      <button type="button" class="o5-takki o5-takki-litill" data-o="nidur-pakki">Gefðu Óla pakka <svg class="o5-teikn" data-teikn="annad"></svg></button>
+      <button type="button" class="o5-takki" data-o="nidur">Senda Óla kveðju <svg class="o5-teikn" data-teikn="nidur"></svg></button>
     </div>
   </header>
 
   <section class="o5-dagskra" aria-labelledby="o5-dagskra">
     <h2 id="o5-dagskra"><svg data-teikn="stjarna"></svg>Dagskrá kvöldsins</h2>
+    <p class="o5-lengd" data-o="lengd"></p>
     <div class="o5-hlutar">
       <section data-o="hluti1">
         <h3><span aria-hidden="true">A</span><b data-nafn></b></h3>
@@ -38,7 +38,7 @@
   </section>
 
   <section class="o5-kvedja" data-o="kvedja" aria-labelledby="o5-kvedja">
-    <h2 id="o5-kvedja"><svg data-teikn="stjarna"></svg>Sendu Óla kveðju</h2>
+    <h2 id="o5-kvedja"><svg data-teikn="stjarna"></svg>Senda Óla kveðju</h2>
     <form data-o="form" novalidate>
       <label>Nafn<input name="nafn" type="text" autocomplete="name" placeholder="Nafnið þitt"></label>
       <label>Kveðja eða minning<textarea name="skilabod" rows="5" placeholder="Hvar kynntumst við? Ef við munum það bæði eins er það bónus."></textarea></label>
@@ -55,35 +55,14 @@
     </div>
   </section>
 
-  <section class="o5-kvedja o5-gjafir" data-o="pakki-kafli" aria-labelledby="o5-pakki">
+  <section class="o5-kvedja o5-gjof" data-o="gjof" aria-labelledby="o5-gjof">
     <div>
-      <h2 id="o5-pakki"><svg data-teikn="stjarna"></svg>Gefðu Óla pakka</h2>
-      <p class="o5-gjafir-inngangur">Mætingin er gjöfin. En ef þig langar að gefa pakka fer hann upp í salinn og veitingarnar.</p>
+      <h2 id="o5-gjof"><svg data-teikn="stjarna"></svg>Gefa Óla pakka</h2>
+      <p>Mætingin er gjöfin. Ef þú vilt gefa Óla gjöf þá er það hægt hér:</p>
     </div>
-    <form data-o="pakki-form" novalidate>
-      <div class="o5-pakkar" data-o="pakkar" role="radiogroup" aria-labelledby="o5-pakki"></div>
-      <div class="o5-midi" data-o="pakki-midi" hidden>
-        <div class="o5-baukur" data-o="baukur" hidden>
-          <p>Settu það sem þú vilt í pakkann, í bankanum þínum eða Aur. Upphæðin sést hvergi hér.</p>
-          <dl data-o="numer"></dl>
-        </div>
-        <label>Frá<input name="pakki-nafn" type="text" autocomplete="name" placeholder="Nafnið þitt"></label>
-        <label>Á merkimiðann<textarea name="pakki-skilabod" rows="3"></textarea></label>
-        <p class="o5-teljari" data-o="pakki-teljari" aria-live="polite"></p>
-        <label class="o5-hak"><input name="pakki-birta" type="checkbox"><span>Má opna pakkann á skjánum í salnum</span></label>
-        <div class="o5-falid" aria-hidden="true"><label>Ekki fylla þetta út<input name="pakki-vefsida" type="text" tabindex="-1" autocomplete="off"></label></div>
-        <p class="o5-villa" data-o="pakki-villa" role="alert" hidden></p>
-        <button type="submit" class="o5-takki" data-o="pakki-senda"><span data-o="pakki-senda-merki">Gefa pakkann</span> <svg class="o5-teikn" data-teikn="annad"></svg></button>
-      </div>
-    </form>
-    <div class="o5-takk" data-o="pakki-takk" tabindex="-1" role="status" hidden>
-      <h3>Takk fyrir pakkann!</h3>
-      <div class="o5-baukur" data-o="takk-baukur" hidden>
-        <p>Ef þú átt eftir að millifæra eru númerin hér.</p>
-        <dl data-o="takk-numer"></dl>
-      </div>
-      <p data-o="pakki-takk-texti"></p>
-      <button type="button" class="o5-takki o5-takki-litill" data-o="pakki-adra">Gefa annan pakka</button>
+    <div>
+      <button type="button" class="o5-takki o5-takki-litill" data-o="gefa" aria-expanded="false">Gefa gjöf <svg class="o5-teikn" data-teikn="gjof"></svg></button>
+      <dl data-o="numer" hidden></dl>
     </div>
   </section>
 </main>

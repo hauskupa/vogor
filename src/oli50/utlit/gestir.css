@@ -21,9 +21,10 @@
 .o5 .o5-hvenaer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:clamp(14px,4vw,19px);font-weight:700;letter-spacing:-.02em}
 .o5 .o5-hvenaer span{display:flex;align-items:center;gap:.45em}
 .o5 .o5-timi{margin-top:6px;font-size:16px;font-weight:700}
-.o5 .o5-inngangur{margin:8px 0 20px;font-size:clamp(15px,4vw,18px)}
+.o5 .o5-inngangur{margin:8px 0 20px;white-space:pre-line;font-size:clamp(15px,4vw,18px)}
 
 .o5 .o5-dagskra{padding:32px 0 35px;border-bottom:2px solid var(--o5-blek)}
+.o5 .o5-lengd{margin-top:10px}
 .o5 .o5-hlutar{margin-top:25px}
 .o5 .o5-dagskra h3,.o5 .o5-hle{font:400 13px/1.3 "O5 Mono",monospace;letter-spacing:.115em;text-transform:uppercase;-webkit-text-stroke:.35px}
 .o5 .o5-dagskra h3{display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1.5px solid var(--o5-blek)}
@@ -48,25 +49,14 @@
 .o5 .o5-takk h3{font-size:22px;font-weight:700;letter-spacing:-.03em}
 .o5 .o5-takk .o5-takki{justify-content:center;margin-top:4px}
 
-.o5 .o5-gjafir{border-top:2px solid var(--o5-blek);padding-bottom:48px}
-.o5 .o5-gjafir h2{margin-bottom:10px}
-.o5 .o5-gjafir-inngangur{margin-bottom:22px}
-.o5 .o5-upplysingar .o5-takki+.o5-takki{margin-top:10px}
-.o5 .o5-pakkar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.o5 .o5-pakkar .o5-val{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:112px;padding:14px;border:1px solid var(--o5-dauft);border-radius:4px;background:var(--o5-reitur);line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.o5 .o5-pakkar .o5-val:last-child{grid-column:1/-1}
-.o5 .o5-pakkar .o5-val input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
-.o5 .o5-pakkar .o5-val svg{width:34px;height:34px;color:var(--o5-ryd)}
-.o5 .o5-pakkar .o5-val:has(input:checked){border-color:var(--o5-litur);background:var(--o5-litur);color:#1c1c19}
-.o5 .o5-pakkar .o5-val:has(input:checked) svg{color:#1c1c19}
-.o5 .o5-pakkar .o5-val:has(input:focus-visible){outline:3px solid var(--o5-ryd);outline-offset:3px}
-.o5 .o5-midi{display:grid;gap:19px;min-width:0}
-.o5 .o5-baukur{padding:16px;border:1px dashed var(--o5-dauft);border-radius:4px}
-.o5 .o5-baukur dl{margin:10px 0 0}
-.o5 .o5-baukur dl div{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:6px 0;border-top:1px solid var(--o5-lina)}
-.o5 .o5-baukur dt{width:100%;color:var(--o5-dauft);font-size:14px;font-weight:400}
-.o5 .o5-baukur dd{flex:1;margin:0;font:16px "O5 Mono",monospace;user-select:all;-webkit-user-select:all}
-.o5 .o5-baukur button{min-width:84px;min-height:44px;padding:5px 12px;border:1px solid var(--o5-lina);border-radius:4px;font-size:14px;font-weight:700}
+.o5 .o5-gjof{border-top:2px solid var(--o5-blek);padding-bottom:48px}
+.o5 .o5-gjof h2{margin-bottom:10px}
+.o5 .o5-gjof .o5-takki{margin-top:22px}
+.o5 .o5-gjof dl{margin:14px 0 0}
+.o5 .o5-gjof dl div{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--o5-lina)}
+.o5 .o5-gjof dt{width:100%;color:var(--o5-dauft);font-size:14px;font-weight:400}
+.o5 .o5-gjof dd{flex:1;margin:0;font:16px "O5 Mono",monospace;user-select:all;-webkit-user-select:all}
+.o5 .o5-gjof dl button{min-width:84px;min-height:44px;padding:5px 12px;border:1px solid var(--o5-lina);border-radius:4px;font-size:14px;font-weight:700}
 
 @media(min-width:760px){
   .o5 .o5-hero{min-height:min(45vw,490px);padding:min(5vw,54px) 0 min(5vw,56px);overflow:hidden}
@@ -89,9 +79,7 @@
   .o5 .o5-hle span{flex-direction:column}
   .o5 .o5-kvedja{display:grid;grid-template-columns:.8fr 1.2fr;align-items:start;gap:5%;padding:54px 0 60px}
   .o5 .o5-upplysingar .o5-takki{display:inline-flex}
-  .o5 .o5-upplysingar .o5-takki+.o5-takki{margin:0 0 0 10px}
-  .o5 .o5-pakkar{grid-template-columns:repeat(3,1fr)}
-  .o5 .o5-pakkar .o5-val:last-child:nth-child(5){grid-column:span 2}
+  .o5 .o5-gjof .o5-takki{margin-top:0}
   .o5 .o5-kvedja h2{align-items:flex-start}
   .o5 .o5-kvedja h2 svg{margin-top:.15em}
 }

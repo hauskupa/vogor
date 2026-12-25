@@ -12,7 +12,8 @@ export const KVOLDID = {
   // Línan sést ekki ef hvort tveggja er tómt
   husidOpnar: "19:00",
   byrjar: "20:00",
-  inngangur: "Ég ætlaði bara að halda upp á fimmtugsafmælið mitt. Svo fór ég að telja hljómsveitirnar. Mig langar því að bjóða þér í Tónabíó. Við byrjum á léttum veitingum og færum okkur svo í salinn, þar sem ég ætla að fara yfir árin í tónlist. Eftir það tekur við hefðbundin veisla og við höldum áfram fram eftir kvöldi.",
+  inngangur: "Ég ætlaði nú bara að halda upp á fimmtugsafmælið mitt. Svo fór ég að telja upp tónlistarverkefnin sem ég hef bardúsað við í gegnum tíðina og þá fór hugmyndin aðeins að vinda upp á sig.\n\nMig langar því að bjóða þér í Tónabíó til að fagna með mér! Við byrjum á léttum veitingum áður en við færum okkur inn í salinn, þar sem ég ætla aðeins að rifja upp árin. Tónleikarnir verða ekki langir, um einn og hálfur tími, og að þeim loknum tekur við almennilegt afmælispartý.",
+  lengd: "Hvert atriði er 2 til 3 lög.",
   kynnir: "Sverrir Þór heldur utan um að allt gangi vel fyrir sig, og aldrei að vita nema hann taki lagið.",
 };
 
@@ -21,23 +22,19 @@ export const DAGSKRA = [
   { nafn: "Seinni hluti", atridi: ["Stafrænn Hákon", "Opandolfo", "Per:Segulsvið", "Allir á svið"] },
 ];
 
-// Pakkarnir á gjafaborðinu. id fer í gagnagrunninn og má ekki breytast eftir að
-// gestir byrja að senda, hitt má allt breytast. krafa: merkimiðinn má ekki vera
-// auður og þetta er sagt ef hann er það. peningar: sýnir reikninginn og Aur.
-// askja: það sem stendur á skjánum þegar pakkinn opnast. Nafn gefandans kemur
-// sér, svo textinn passi hvort sem einn gefur eða fleiri
-export const PAKKAR = [
-  { id: "salur", nafn: "Upp í salinn", askja: "Smá biti af salnum", peningar: true, daemi: "Ég á þá þennan stól." },
-  { id: "veitingar", nafn: "Upp í veitingarnar", askja: "Snittur á línuna", peningar: true, daemi: "Fáðu þér líka sjálfur." },
-  { id: "bjor", nafn: "Bjór á böndin", askja: "Bjór á böndin", peningar: true, daemi: "Trommarinn fær fyrstur." },
-  { id: "baukur", nafn: "Beint í baukinn", askja: "Klink í baukinn", peningar: true, daemi: "Til hamingju með afmælið!" },
-  { id: "annad", nafn: "Öðruvísi pakki", askja: "Öðruvísi pakki", daemi: "Kaffibolli, fjallganga, lag sem þú verður að heyra…", krafa: "Skrifaðu hvað er í pakkanum." },
-];
+// Skjárinn og samþykktin geta sýnt kveðju sem pakka (dálkurinn gift). Gestasíðan
+// býður það ekki lengur, svo þetta er bara í notkun ef pakki er til í grunninum.
+const PAKKAR = {
+  salur: "Smá biti af salnum",
+  veitingar: "Snittur á línuna",
+  bjor: "Bjór á böndin",
+  baukur: "Klink í baukinn",
+  annad: "Öðruvísi pakki",
+};
 
-// Heitið á skjánum og í samþykktinni. Óþekkt id má ekki stöðva skjáinn
+// Óþekkt id má ekki stöðva skjáinn
 export function pakkaheiti(id) {
-  const p = PAKKAR.find((x) => x.id === id);
-  return p ? p.askja : "Pakki";
+  return Object.hasOwn(PAKKAR, id) ? PAKKAR[id] : "Pakki";
 }
 
 // Sömu mörk og í gagnagrunninum (vinnusvaedi/oli50/supabase.sql)
