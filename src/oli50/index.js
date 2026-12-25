@@ -2,7 +2,8 @@
 //
 // Embed í Webflow, FEST Á COMMIT (@<sha>), því hleðsla sem spyr GitHub um nýjasta
 // commit nær bara 60 fyrirspurnum á klukkutíma frá sama neti og gestirnir eru 270:
-//   <div data-oli50="gestir" data-url="…" data-lykill="…" data-aur="…"></div>
+//   <div data-oli50="gestir" data-url="…" data-lykill="…" data-aur="…"
+//     data-baukur="…" data-kennitala="…"></div>
 //   <script src="https://cdn.jsdelivr.net/gh/hauskupa/vogor@<sha>/dist/oli50.js"></script>
 //
 // Síður: gestir (/oli50), skjar (/oli50-skjar), stjorn (/oli50-stjorn).

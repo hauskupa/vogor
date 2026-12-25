@@ -23,6 +23,14 @@ const TEIKN = {
   nidur: linur('<path d="M12 3v17m-7-7 7 7 7-7"/>'),
   senda: linur('<path d="m3 10 18-7-7 18-3.5-7.5zM21 3 10.5 13.5"/>'),
   afrita: linur('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/>'),
+  // Pakkarnir, sama heiti og id í gogn.js
+  salur: linur('<path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6M10 10.500h4"/>'),
+  veitingar: linur('<path d="M3.500 7C9 3.500 15 3.500 20.500 7L12 21ZM5 9.500c4.500-2.500 9.500-2.500 14 0"/><circle cx="10" cy="12" r="1"/><circle cx="13.500" cy="14" r="1"/>'),
+  bjor: linur('<path d="M5 9v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V9M16 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M9 12.500v5M12.500 12.500v5M5 9a2.500 2.500 0 0 1 .5-5 3.500 3.500 0 0 1 6-1A3 3 0 0 1 16 9Z"/>'),
+  baukur: linur('<path d="M5 11h14v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM4 8h16v3H4ZM10 8"/><circle cx="12" cy="4" r="2"/><path d="M10 15h4"/>'),
+  annad: linur('<path d="M4 12h16v9H4ZM3 8h18v4H3ZM12 8v13M12 8C9 8 6.500 6.500 7.500 4.500S11.500 4 12 8c.5-4 3.500-5.500 4.500-3.500S15 8 12 8Z"/>'),
+  // Stóri pakkinn á tjaldinu. Lokið er sér hópur svo það geti lyfst (skjar.css)
+  pakki: ["0 0 200 200", '<path fill="var(--o5-litur)" d="M24 92h152v100H24z"/><path fill="var(--o5-blek)" d="M88 92h24v100H88z"/><g class="o5-lok"><path fill="var(--o5-litur)" d="M14 60h172v30H14z"/><path fill="var(--o5-blek)" d="M88 60h24v30H88zM14 87h172v5H14z"/><path fill="none" stroke="var(--o5-blek)" stroke-width="11" stroke-linejoin="round" d="M100 58C70 58 44 44 52 24s42-12 48 34c6-46 40-54 48-34s-18 34-48 34Z"/></g>'],
   hle: linur('<path d="M8 5v14m8-14v14"/>'),
   spila: linur('<path d="M6 4v16l14-8Z"/>'),
   fylla: linur('<path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/>'),

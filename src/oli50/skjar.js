@@ -5,15 +5,16 @@
 // ekki lengur lesa hana). Síðasti listi er geymdur í vafranum og rúllar áfram
 // þótt netið detti út, líka eftir endurhleðslu.
 import html from "./utlit/skjar.html";
-import { KVOLDID } from "./gogn.js";
+import { KVOLDID, pakkaheiti } from "./gogn.js";
 import { setjaUpp, geymt, geyma, klukka } from "./hjalp.js";
 import { tengja } from "./tenging.js";
 
 const SAEKJA = 5000;
 const LAGMARK = 7000; // hver kveðja er minnst svona lengi uppi
+const OPNUN = 2000; // pakki er tvær sekúndur að opnast
 const A_STAF = 45; // langar kveðjur fá lengri tíma, 500 stafir um 22 sekúndur
 const GEYMSLA = "oli50-skjar";
-const LEID = "/rest/v1/greetings?select=id,name,message&share=eq.true&status=eq.approved&order=created_at.desc&limit=1000";
+const LEID = "/rest/v1/greetings?select=id,name,message,gift&share=eq.true&status=eq.approved&order=created_at.desc&limit=1000";
 
 function lesaGeymslu() {
   try {
@@ -59,7 +60,15 @@ export function skjar(rot) {
     const k = rod[nuna];
     const kassi = $("kassi");
     kassi.classList.remove("o5-inn");
-    $("texti").textContent = k ? "„" + k.message.replace(/\s+/g, " ").trim() + "“" : "Hver sendir fyrstu kveðjuna?";
+    const texti = k ? k.message.replace(/\s+/g, " ").trim() : "";
+    const pakki = !!(k && k.gift);
+    kassi.classList.toggle("o5-pakkinn", pakki);
+    // svg hefur ekki .hidden í öllum vöfrum
+    $("askja").toggleAttribute("hidden", !pakki);
+    $("pakkaheiti").hidden = !pakki;
+    // Sé merkimiðinn auður er pakkinn sjálfur stóri textinn
+    $("pakkaheiti").textContent = !pakki ? "" : texti ? pakkaheiti(k.gift) : "Pakki til Óla";
+    $("texti").textContent = !k ? "Hver sendir fyrstu kveðjuna?" : texti ? "„" + texti + "“" : pakkaheiti(k.gift);
     $("nafn").textContent = k ? "— " + k.name.replace(/\s+/g, " ").trim() : "";
     $("nafn").hidden = !k;
     passa();
@@ -67,7 +76,7 @@ export function skjar(rot) {
     synd = Date.now();
     $("teljari").textContent = (rod.length ? nuna + 1 : 0) + " / " + rod.length;
     clearTimeout(timi);
-    if (!hle && rod.length > 1) timi = setTimeout(() => faera(1), Math.max(LAGMARK, k.message.length * A_STAF));
+    if (!hle && rod.length > 1) timi = setTimeout(() => faera(1), Math.max(LAGMARK, k.message.length * A_STAF) + (k.gift ? OPNUN : 0));
   }
 
   function faera(skref) {

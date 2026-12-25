@@ -1,12 +1,13 @@
 // /oli50-stjorn: innskráning og samþykkt kveðja. Gagnagrunnurinn ræður hvað
 // hver og einn sér og má (supabase.sql), síðan sýnir bara það sem hann skilar.
 import html from "./utlit/stjorn.html";
+import { pakkaheiti } from "./gogn.js";
 import { ny, takki, setjaUpp, geymt, geyma, klukka } from "./hjalp.js";
 import { tengja } from "./tenging.js";
 
 const SAEKJA = 6000;
 const GEYMSLA = "oli50-stjorn";
-const LEID = "/rest/v1/greetings?select=id,name,message,share,status,created_at&order=created_at.desc&limit=1000";
+const LEID = "/rest/v1/greetings?select=id,name,message,gift,share,status,created_at&order=created_at.desc&limit=1000";
 const MAN = ["jan.", "feb.", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "sept.", "okt.", "nóv.", "des."];
 
 const lesaLotu = () => { try { return JSON.parse(geymt(GEYMSLA)); } catch (e) { return null; } };
@@ -166,10 +167,11 @@ export function stjorn(rot) {
     const haus = ny("div", "o5-spjald-haus");
     haus.append(ny("h3", "", k.name), ny("time", "", `${d.getDate()}. ${MAN[d.getMonth()]} kl. ${klukka(d)}`));
     s.append(haus, ny("p", "", k.message));
+    if (k.gift) haus.after(ny("strong", "o5-merki", "Pakki: " + pakkaheiti(k.gift)));
     if (!k.share) {
       // Einkakveðja fær aldrei takka
       s.classList.add("o5-einka");
-      haus.after(ny("strong", "o5-merki", "Einkakveðja, bara fyrir Óla"));
+      haus.after(ny("strong", "o5-merki", k.gift ? "Einkapakki, bara fyrir Óla" : "Einkakveðja, bara fyrir Óla"));
       return s;
     }
     const takkar = ny("div", "o5-takkar");

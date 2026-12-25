@@ -1,8 +1,9 @@
-// /oli50: boðskortið, dagskráin og kveðjuformið.
+// /oli50: boðskortið, dagskráin, kveðjuformið og gjafaborðið.
 import html from "./utlit/gestir.html";
 import mynd from "./utlit/hljodnemi.webp";
-import { KVOLDID, DAGSKRA, MORK } from "./gogn.js";
-import { ny, setjaUpp, afrita } from "./hjalp.js";
+import { KVOLDID, DAGSKRA, PAKKAR, MORK } from "./gogn.js";
+import { ny, takki, setjaUpp, afrita } from "./hjalp.js";
+import { fyllaTeikningar } from "./utlit/teikn.js";
 import { tengja } from "./tenging.js";
 
 // Gesturinn og gagnagrunnurinn telja stafi eins: tjákn er einn stafur, ekki tveir
@@ -46,50 +47,33 @@ function bodskort($) {
   });
 }
 
-function gjafir($, aur) {
-  $("pukk").hidden = $("aur-rod").hidden = !aur;
-  $("aur").textContent = aur;
-  const takki = $("afrita");
-  const merki = $("afrita-merki");
-  const upphaf = merki.textContent;
-  let timi;
-  takki.addEventListener("click", async () => {
-    const tokst = await afrita(aur);
-    merki.textContent = tokst ? "Afritað" : "Tókst ekki";
-    clearTimeout(timi);
-    timi = setTimeout(() => { merki.textContent = upphaf; }, 2000);
-  });
-}
-
-export function gestir(rot) {
-  const $ = setjaUpp(rot, html);
-  bodskort($);
-  gjafir($, (rot.dataset.aur || "").trim());
-
-  // Ekki #hlekkur: Webflow setur <base> á síðuna, svo hann færi á forsíðuna
-  $("nidur").addEventListener("click", () => {
-    const rolegt = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    $("kvedja").scrollIntoView({ behavior: rolegt ? "auto" : "smooth" });
-  });
-
-  const tenging = tengja(rot);
-  const form = $("form");
-  const { nafn, skilabod, birta, vefsida } = form.elements;
-  const senda = $("senda");
-  const villa = $("villa");
+// Kveðjan og pakkinn eru sama formið með sínu forskeyti á data-o og name.
+// athuga(gogn) skilar villutexta ef merkimiðann vantar, auka() reitum sem bætast
+// við sendinguna og takkTexti(gogn) staðfestingunni.
+function sendiform($, f, tenging, { heiti, kafli, athuga, auka = () => ({}), takkTexti, hreinsa = () => {} }) {
+  const form = $(f + "form");
+  const reitur = (n) => form.elements[f + n];
+  const nafn = reitur("nafn");
+  const skilabod = reitur("skilabod");
+  const birta = reitur("birta");
+  const vefsida = reitur("vefsida");
+  const senda = $(f + "senda");
+  const merki = $(f + "senda-merki");
+  const merkiUpphaf = merki.textContent;
+  const villa = $(f + "villa");
   nafn.maxLength = MORK.nafn;
   skilabod.maxLength = MORK.kvedja;
 
-  function segja(texti, reitur) {
+  function segja(texti, r) {
     villa.textContent = texti;
     villa.hidden = !texti;
-    [nafn, skilabod].forEach((r) => r.setAttribute("aria-invalid", String(r === reitur)));
-    if (reitur) reitur.focus();
+    [nafn, skilabod].forEach((x) => x.setAttribute("aria-invalid", String(x === r)));
+    if (r) r.focus();
   }
 
   function telja() {
     const eftir = MORK.kvedja - lengd(skilabod.value);
-    $("teljari").textContent = eftir <= 100 ? eftir + " stafir eftir" : "";
+    $(f + "teljari").textContent = eftir <= 100 ? eftir + " stafir eftir" : "";
   }
 
   form.addEventListener("input", () => { segja(""); telja(); });
@@ -102,56 +86,145 @@ export function gestir(rot) {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (iGangi) return;
-    const gogn = { name: nafn.value.trim(), message: skilabod.value.trim(), share: birta.checked };
+    const gogn = { name: nafn.value.trim(), message: skilabod.value.trim(), share: birta.checked, ...auka() };
     if (!gogn.name) return segja("Skrifaðu nafnið þitt.", nafn);
-    if (!gogn.message) return segja("Skrifaðu kveðju eða minningu.", skilabod);
+    const vantar = !gogn.message && athuga(gogn);
+    if (vantar) return segja(vantar, skilabod);
     if (lengd(gogn.name) > MORK.nafn) return segja(`Nafnið má mest vera ${MORK.nafn} stafir.`, nafn);
-    if (lengd(gogn.message) > MORK.kvedja) return segja(`Kveðjan má mest vera ${MORK.kvedja} stafir.`, skilabod);
-    if (tenging.galli) return segja("Ekki er hægt að senda kveðjur alveg strax. Prófaðu aftur seinna.");
+    if (lengd(gogn.message) > MORK.kvedja) return segja(`Textinn má mest vera ${MORK.kvedja} stafir.`, skilabod);
+    if (tenging.galli) return segja("Ekki er hægt að senda alveg strax. Prófaðu aftur seinna.");
     // Falinn reitur sem bara ruslpóstur fyllir út. Hafi vafrinn fyllt hann út
     // fyrir gest kemst kveðjan í næstu tilraun, því reiturinn er tæmdur.
     if (vefsida.value) {
       vefsida.value = "";
-      return segja("Kveðjan fór ekki. Ýttu aftur á „Senda kveðju“.");
+      return segja(`${heiti} fór ekki. Ýttu aftur á „${merkiUpphaf}“.`);
     }
 
     const efni = JSON.stringify(gogn);
     if (efni !== sidast.efni) sidast = { efni, id: kenni() };
     iGangi = true;
     senda.setAttribute("aria-busy", "true");
-    $("senda-merki").textContent = "Sendi…";
+    merki.textContent = "Sendi…";
     segja("");
     try {
       await tenging.kall("/rest/v1/greetings", { adferd: "POST", gogn: { id: sidast.id, ...gogn }, prefer: "return=minimal" });
-      takk(gogn.share);
+      takk(gogn);
     } catch (v) {
-      if (v.kodi === 409) takk(gogn.share); // komin áður, sjá sidast
+      if (v.kodi === 409) takk(gogn); // komin áður, sjá sidast
       else segja(v.kodi === 0
-        ? "Ekkert samband. Kveðjan er enn hér, reyndu aftur."
-        : "Kveðjan fór ekki. Textinn er enn hér, reyndu aftur eftir smástund.");
+        ? `Ekkert samband. ${heiti} er enn hér, reyndu aftur.`
+        : `${heiti} fór ekki. Textinn er enn hér, reyndu aftur eftir smástund.`);
     } finally {
       iGangi = false;
       senda.removeAttribute("aria-busy");
-      $("senda-merki").textContent = "Senda kveðju";
+      merki.textContent = merkiUpphaf;
     }
   });
 
-  function takk(birtist) {
-    $("takk-texti").textContent = birtist
-      ? "Kveðjan er komin til skila. Hún getur birst á skjánum í salnum þegar búið er að fara yfir hana."
-      : "Kveðjan er komin til skila. Hún birtist ekki á skjánum, hún er bara fyrir Óla.";
+  function takk(gogn) {
+    $(f + "takk-texti").textContent = takkTexti(gogn);
     form.hidden = true;
-    $("takk").hidden = false;
-    $("takk").focus({ preventScroll: true });
-    $("kvedja").scrollIntoView({ block: "start" });
+    $(f + "takk").hidden = false;
+    $(f + "takk").focus({ preventScroll: true });
+    kafli.scrollIntoView({ block: "start" });
   }
 
-  $("adra").addEventListener("click", () => {
+  $(f + "adra").addEventListener("click", () => {
     skilabod.value = ""; // nafnið heldur sér
     birta.checked = false;
     telja();
-    $("takk").hidden = true;
+    $(f + "takk").hidden = true;
     form.hidden = false;
-    skilabod.focus();
+    hreinsa();
+    if (skilabod.offsetParent) skilabod.focus();
   });
+}
+
+// Ein lína í bauknum: heiti, númer og takki sem afritar það
+function numeralina(heiti, numer) {
+  const lina = ny("div");
+  const upphaf = "Afrita";
+  let timi;
+  const t = takki("", upphaf, async () => {
+    const tokst = await afrita(numer);
+    t.textContent = tokst ? "Afritað" : "Tókst ekki";
+    clearTimeout(timi);
+    timi = setTimeout(() => { t.textContent = upphaf; }, 2000);
+  });
+  t.setAttribute("aria-label", `Afrita: ${heiti}`);
+  lina.append(ny("dt", "", heiti), ny("dd", "", numer), t);
+  return lina;
+}
+
+function gjafabord($, rot, tenging) {
+  const gildi = (n) => (rot.dataset[n] || "").trim();
+  const numer = [
+    ["Reikningur", gildi("baukur")],
+    ["Kennitala", gildi("baukur") && gildi("kennitala")],
+    ["Aur", gildi("aur")],
+  ].filter(([, n]) => n);
+  ["numer", "takk-numer"].forEach((l) => $(l).append(...numer.map(([h, n]) => numeralina(h, n))));
+
+  // Engin peningagjöf án númers
+  const pakkar = PAKKAR.filter((p) => !p.peningar || numer.length);
+  const skilabod = $("pakki-form").elements["pakki-skilabod"];
+  let valinn = null;
+  $("pakkar").append(...pakkar.map((p) => {
+    const val = ny("label", "o5-val");
+    const r = ny("input");
+    r.type = "radio";
+    r.name = "pakki";
+    r.value = p.id;
+    r.addEventListener("change", () => {
+      valinn = p;
+      $("pakki-midi").hidden = false;
+      $("baukur").hidden = $("takk-baukur").hidden = !p.peningar;
+      skilabod.placeholder = p.daemi;
+    });
+    const mynd = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    mynd.dataset.teikn = p.id;
+    val.append(r, mynd, ny("span", "", p.nafn));
+    return val;
+  }));
+  fyllaTeikningar($("pakkar"));
+
+  sendiform($, "pakki-", tenging, {
+    heiti: "Pakkinn",
+    kafli: $("pakki-kafli"),
+    athuga: () => valinn.krafa,
+    auka: () => ({ gift: valinn.id }),
+    takkTexti: (g) => (g.share
+      ? "Pakkinn er kominn á gjafaborðið. Hann getur opnast á skjánum í salnum þegar búið er að fara yfir hann."
+      : "Pakkinn er kominn á gjafaborðið. Hann birtist ekki á skjánum, hann er bara fyrir Óla."),
+    hreinsa() {
+      valinn = null;
+      $("pakkar").querySelectorAll("input").forEach((r) => { r.checked = false; });
+      $("pakki-midi").hidden = true;
+      $("pakki-kafli").scrollIntoView({ block: "start" });
+    },
+  });
+}
+
+export function gestir(rot) {
+  const $ = setjaUpp(rot, html);
+  bodskort($);
+
+  // Ekki #hlekkur: Webflow setur <base> á síðuna, svo hann færi á forsíðuna
+  [["nidur", "kvedja"], ["nidur-pakki", "pakki-kafli"]].forEach(([t, kafli]) => {
+    $(t).addEventListener("click", () => {
+      const rolegt = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $(kafli).scrollIntoView({ behavior: rolegt ? "auto" : "smooth" });
+    });
+  });
+
+  const tenging = tengja(rot);
+  sendiform($, "", tenging, {
+    heiti: "Kveðjan",
+    kafli: $("kvedja"),
+    athuga: () => "Skrifaðu kveðju eða minningu.",
+    takkTexti: (g) => (g.share
+      ? "Kveðjan er komin til skila. Hún getur birst á skjánum í salnum þegar búið er að fara yfir hana."
+      : "Kveðjan er komin til skila. Hún birtist ekki á skjánum, hún er bara fyrir Óla."),
+  });
+  gjafabord($, rot, tenging);
 }

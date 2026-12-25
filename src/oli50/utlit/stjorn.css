@@ -11,6 +11,7 @@
 .o5 .o5-spjald time{flex:none;color:var(--o5-dauft);font-size:14px}
 .o5 .o5-spjald p{white-space:pre-line}
 .o5 .o5-merki{display:inline-block;margin:2px 0 8px;padding:3px 10px;border-radius:4px;background:var(--o5-litur);color:#1c1c19;font-size:14px}
+.o5 .o5-merki+.o5-merki{margin-left:6px}
 .o5 .o5-takkar{display:flex;gap:10px;margin-top:14px}
 .o5 .o5-takkar .o5-takki{flex:1;justify-content:center;text-align:center}
 .o5 details{margin-top:14px;border-top:1.5px solid var(--o5-blek)}

@@ -22,6 +22,7 @@
       <p class="o5-timi" data-o="timi" hidden></p>
       <p class="o5-inngangur" data-o="inngangur"></p>
       <button type="button" class="o5-takki" data-o="nidur">Sendu Óla kveðju <svg class="o5-teikn" data-teikn="nidur"></svg></button>
+      <button type="button" class="o5-takki o5-takki-litill" data-o="nidur-pakki">Gefðu Óla pakka <svg class="o5-teikn" data-teikn="annad"></svg></button>
     </div>
   </header>
 
@@ -59,9 +60,35 @@
     </div>
   </section>
 
-  <aside class="o5-gjafir">
-    <p><b>Engar gjafir, takk.</b> <span data-o="pukk">En ef þú vilt leggja í púkk upp í kvöldið…</span></p>
-    <p class="o5-aur" data-o="aur-rod">Aur <span data-o="aur"></span>
-      <button type="button" data-o="afrita"><svg class="o5-teikn" data-teikn="afrita"></svg><b data-o="afrita-merki" aria-live="polite">Afrita</b></button></p>
-  </aside>
+  <section class="o5-kvedja o5-gjafir" data-o="pakki-kafli" aria-labelledby="o5-pakki">
+    <div>
+      <h2 id="o5-pakki"><svg data-teikn="stjarna"></svg>Gefðu Óla pakka</h2>
+      <p class="o5-gjafir-inngangur">Mætingin er gjöfin. En ef þig langar að gefa pakka fer hann upp í salinn og veitingarnar.</p>
+    </div>
+    <form data-o="pakki-form" novalidate>
+      <div class="o5-pakkar" data-o="pakkar" role="radiogroup" aria-labelledby="o5-pakki"></div>
+      <div class="o5-midi" data-o="pakki-midi" hidden>
+        <div class="o5-baukur" data-o="baukur" hidden>
+          <p>Settu það sem þú vilt í pakkann, í bankanum þínum eða Aur. Upphæðin sést hvergi hér.</p>
+          <dl data-o="numer"></dl>
+        </div>
+        <label>Frá<input name="pakki-nafn" type="text" autocomplete="name" placeholder="Nafnið þitt"></label>
+        <label>Á merkimiðann<textarea name="pakki-skilabod" rows="3"></textarea></label>
+        <p class="o5-teljari" data-o="pakki-teljari" aria-live="polite"></p>
+        <label class="o5-hak"><input name="pakki-birta" type="checkbox"><span>Má opna pakkann á skjánum í salnum</span></label>
+        <div class="o5-falid" aria-hidden="true"><label>Ekki fylla þetta út<input name="pakki-vefsida" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <p class="o5-villa" data-o="pakki-villa" role="alert" hidden></p>
+        <button type="submit" class="o5-takki" data-o="pakki-senda"><span data-o="pakki-senda-merki">Gefa pakkann</span> <svg class="o5-teikn" data-teikn="annad"></svg></button>
+      </div>
+    </form>
+    <div class="o5-takk" data-o="pakki-takk" tabindex="-1" role="status" hidden>
+      <h3>Takk fyrir pakkann!</h3>
+      <div class="o5-baukur" data-o="takk-baukur" hidden>
+        <p>Ef þú átt eftir að millifæra eru númerin hér.</p>
+        <dl data-o="takk-numer"></dl>
+      </div>
+      <p data-o="pakki-takk-texti"></p>
+      <button type="button" class="o5-takki o5-takki-litill" data-o="pakki-adra">Gefa annan pakka</button>
+    </div>
+  </section>
 </main>

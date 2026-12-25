@@ -18,6 +18,18 @@ html:not(.o5-dokkt) .o5-skjar{background:var(--o5-blad)}
 .o5 .o5-svid-fotur{display:flex;align-items:center;gap:1.15cqw;font:400 1.4cqw/1 "O5 Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
 .o5 .o5-svid-fotur svg{width:2.6cqw;color:var(--o5-litur)}
 .o5 .o5-svid-fotur::after{content:"";flex:1;border-top:.16cqw solid}
+.o5 .o5-pakkinn{display:grid;grid-template-columns:17cqw minmax(0,1fr);align-items:center;gap:3.5cqw}
+.o5 .o5-askja{width:100%;height:auto;overflow:visible}
+.o5 .o5-tilvitnun .o5-pakkaheiti{margin:0 0 .35em}
+/* Pakkinn hristist, lokið lyftist og þá kemur innihaldið. Lokastaðan er sjálfgefin,
+   svo allt sést þótt hreyfingar séu af */
+.o5 .o5-lok{transform:translate(8px,-26px) rotate(9deg);transform-origin:180px 90px}
+@keyframes o5-hrista{0%,100%{transform:none}20%,60%{transform:rotate(-4deg)}40%,80%{transform:rotate(4deg)}}
+@keyframes o5-opna{from{transform:none}}
+@keyframes o5-uppur{from{opacity:0;transform:translateX(-3cqw) scale(.94)}}
+.o5 .o5-pakkinn.o5-inn .o5-askja{animation:o5-hrista .8s .5s}
+.o5 .o5-pakkinn.o5-inn .o5-lok{animation:o5-opna .45s 1.4s cubic-bezier(.3,1.7,.6,1) backwards}
+.o5 .o5-pakkinn.o5-inn .o5-innihald{animation:o5-uppur .6s 1.6s ease-out backwards}
 @keyframes o5-inn{from{opacity:0;transform:translateY(1cqw)}to{opacity:1;transform:none}}
 .o5 .o5-inn{animation:o5-inn .6s ease-out}
 
