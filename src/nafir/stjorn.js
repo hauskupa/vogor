@@ -107,7 +107,7 @@ export function stjorn(rot) {
 
   // ---------- Póstar ----------
 
-  var P_REITIR = ["midill", "tengilidur", "netfang", "flokkur", "leid", "fra", "hver", "mal", "stada", "efni", "meginmal", "notur"];
+  var P_REITIR = ["midill", "tengilidur", "netfang", "flokkur", "leid", "fra", "hver", "mal", "stada", "efni", "meginmal", "notur", "naest", "skref", "bandcamp"];
   var P_SJALFGEFID = { leid: "Póstur", mal: "en", stada: "Drög" };
   // Litur línu í listanum eftir stöðu; hinar stöðurnar eru ólitaðar
   var STADA_LITUR = { "Sent": "sent", "Svarað": "svarad", "Skoppaði": "skoppadi", "Sleppt": "sleppt" };
@@ -166,7 +166,7 @@ export function stjorn(rot) {
         var haus = document.createElement("tr");
         haus.className = "vp-flokkur";
         var th = document.createElement("th");
-        th.colSpan = 7;
+        th.colSpan = 9;
         th.textContent = flokkur || "Óflokkað";
         haus.appendChild(th);
         tbody.appendChild(haus);
@@ -180,7 +180,52 @@ export function stjorn(rot) {
       reitur(tr, p.sent);
       reitur(tr, p.opnad ? dags(p.opnad) + (p.opnanir > 1 ? " (" + p.opnanir + "×)" : "") : "");
       reitur(tr, dags(p.hlusta));
+      reitur(tr, dags(p.saekja) || p.bandcamp);
+      reitur(tr, p.naest);
       tr.addEventListener("click", function () { opnaPost(p); });
+      tbody.appendChild(tr);
+    });
+
+    teiknaNaest(r.postar);
+    teiknaArangur(r);
+  }
+
+  function idag() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  function teiknaNaest(postar) {
+    var nuna = idag();
+    var listi = postar
+      .filter(function (p) { return p.naest && p.stada !== "Sleppt"; })
+      .sort(function (a, b) { return a.naest < b.naest ? -1 : a.naest > b.naest ? 1 : 0; });
+    var tbody = el("vp-naest").tBodies[0];
+    tbody.textContent = "";
+    listi.forEach(function (p) {
+      var tr = document.createElement("tr");
+      if (p.naest < nuna) tr.className = "vp-st-skoppadi";
+      reitur(tr, p.naest + (p.naest < nuna ? ", liðið" : p.naest === nuna ? ", í dag" : ""));
+      reitur(tr, p.midill);
+      reitur(tr, p.skref);
+      reitur(tr, p.stada);
+      tr.addEventListener("click", function () { opnaPost(p); });
+      tbody.appendChild(tr);
+    });
+    el("vp-naest-kort").hidden = !listi.length;
+  }
+
+  function teiknaArangur(r) {
+    if (r.tegundir) valkostir(el("vp-a-tegund"), r.tegundir);
+    var tbody = el("vp-arangur-tafla").tBodies[0];
+    tbody.textContent = "";
+    (r.arangur || []).forEach(function (x) {
+      var tr = document.createElement("tr");
+      reitur(tr, x.dags);
+      reitur(tr, x.midill);
+      reitur(tr, x.tegund);
+      reitur(tr, x.lysing);
+      if (x.slod) tr.addEventListener("click", function () { window.open(x.slod, "_blank", "noopener"); });
       tbody.appendChild(tr);
     });
   }
@@ -428,6 +473,22 @@ export function stjorn(rot) {
           return saekjaPosta();
         });
     });
+  });
+
+  el("vp-arangur").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = el("vp-a-vista");
+    var lina = {};
+    ["dags", "midill", "tegund", "lysing", "slod"].forEach(function (f) { lina[f] = el("vp-a-" + f).value.trim(); });
+    btn.disabled = true;
+    kalla("arangurVista", { arangur: [lina] })
+      .then(function (r) {
+        teiknaArangur(r);
+        ["midill", "lysing", "slod"].forEach(function (f) { el("vp-a-" + f).value = ""; });
+        el("vp-a-status").textContent = r.nyir ? "Skráð" : "Var þegar á listanum";
+      })
+      .catch(function (err) { el("vp-a-status").textContent = "Villa: " + err.message; })
+      .then(function () { btn.disabled = false; });
   });
 
   function saekjaAllt() { return Promise.all([uppfaera(), saekjaPosta()]); }

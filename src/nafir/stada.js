@@ -44,8 +44,13 @@ export function stada(rot) {
   function teljari(nafn, dagsetning, texti) {
     var n = dagarTil(dagsetning);
     if (n == null) return;
+    if (n < 0) {
+      q("dagar-" + nafn).textContent = -n;
+      q("texti-" + nafn).textContent = (n === -1 ? "dagur frá " : "dagar frá ") + texti;
+      return;
+    }
     q("dagar-" + nafn).textContent = n > 0 ? n : "0";
-    q("texti-" + nafn).textContent = n > 1 ? "dagar í " + texti : n === 1 ? "dagur í " + texti : n === 0 ? texti + " í dag" : texti + " komið";
+    q("texti-" + nafn).textContent = n > 1 ? "dagar í " + texti : n === 1 ? "dagur í " + texti : texti + " í dag";
   }
 
   function lina(v) {
@@ -105,6 +110,8 @@ export function stada(rot) {
     gogn = r;
     teljari("preorder", r.preorder, "pre-order");
     teljari("utgafa", r.utgafa, "útgáfu");
+    // Þegar platan er komin út skiptir pre-order ekki lengur máli
+    q("dagar-preorder").parentNode.hidden = dagarTil(r.utgafa) < 0;
 
     var alls = r.verkefni.length;
     var lokid = r.verkefni.filter(function (v) { return v.stada === "Lokið"; }).length;
@@ -183,6 +190,21 @@ export function stada(rot) {
       tom.colSpan = 7;
       pressa.appendChild(ny("tr")).appendChild(tom);
     }
+
+    // Eldri bakendi skilar engum árangri: þá er kaflinn falinn
+    var arangur = q("arangur");
+    arangur.textContent = "";
+    (r.arangur || []).forEach(function (x) {
+      var tr = ny("tr");
+      var m = ny("td");
+      m.appendChild(/^https?:\/\//i.test(x.slod) ? hlekkur(x.slod, "", x.midill) : ny("span", "", x.midill));
+      tr.appendChild(m);
+      tr.appendChild(ny("td", "", stutt(x.dags)));
+      tr.appendChild(ny("td", "", x.tegund));
+      tr.appendChild(ny("td", "", x.lysing || "–"));
+      arangur.appendChild(tr);
+    });
+    q("arangur-kafli").hidden = !arangur.children.length;
 
     teiknaNofn(r.band || []);
     teiknaMin();

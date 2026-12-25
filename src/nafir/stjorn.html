@@ -7,6 +7,17 @@
   </form>
 
   <div id="vp-app" hidden>
+    <!-- Póstar með dagsetningu í „Næst“, elsti dagurinn fyrst -->
+    <div class="vp-card" id="vp-naest-kort" hidden>
+      <strong>Næst á dagskrá</strong>
+      <div class="vp-scroll">
+        <table id="vp-naest">
+          <thead><tr><th>Hvenær</th><th>Miðill</th><th>Næsta skref</th><th>Staða</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Póstar: markhópurinn og pitch-póstarnir, úr Póstar-flipanum í Sheet-inu -->
     <div class="vp-card">
       <div class="vp-row vp-between">
@@ -18,7 +29,7 @@
           <thead>
             <tr>
               <th>Miðill</th><th>Staða</th><th>Hver</th><th>Leið</th><th>Sent</th>
-              <th>Opnað</th><th>Hlustað</th>
+              <th>Opnað</th><th>Hlustað</th><th>Sótt</th><th>Næst</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -87,6 +98,17 @@
         <textarea id="vp-p-notur" rows="2"></textarea>
       </label>
       <div class="vp-row">
+        <label>Næst, dagur
+          <input type="date" id="vp-p-naest">
+        </label>
+        <label>Næsta skref
+          <input type="text" id="vp-p-skref" placeholder="Senda eftirfylgni">
+        </label>
+        <label>Kóði innleystur á Bandcamp
+          <input type="date" id="vp-p-bandcamp">
+        </label>
+      </div>
+      <div class="vp-row">
         <button type="submit" id="vp-p-vista">Vista</button>
         <button type="button" id="vp-p-gefa">Gefa kóða</button>
         <button type="button" id="vp-p-opna">Opna í póstforriti</button>
@@ -98,6 +120,40 @@
       </div>
       <span class="vp-status" id="vp-p-status" role="status"></span>
     </form>
+
+    <div class="vp-card">
+      <strong>Árangur: spilanir, dómar og umfjöllun</strong>
+      <form id="vp-arangur">
+        <div class="vp-row">
+          <label>Dagur
+            <input type="date" id="vp-a-dags" required>
+          </label>
+          <label>Miðill
+            <input type="text" id="vp-a-midill" required>
+          </label>
+          <label>Tegund
+            <select id="vp-a-tegund"></select>
+          </label>
+        </div>
+        <div class="vp-row">
+          <label>Lýsing
+            <input type="text" id="vp-a-lysing" placeholder="Spilaði Djáknann">
+          </label>
+          <label>Slóð (valfrjálst)
+            <input type="url" id="vp-a-slod" placeholder="https://">
+          </label>
+        </div>
+        <button type="submit" id="vp-a-vista">Skrá</button>
+        <span class="vp-status" id="vp-a-status" role="status"></span>
+      </form>
+      <div class="vp-scroll">
+        <table id="vp-arangur-tafla">
+          <thead><tr><th>Dagur</th><th>Miðill</th><th>Tegund</th><th>Lýsing</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <small>Bandið sér þennan lista á yfirlitinu. Línur eru lagaðar í flipanum Árangur í Sheet-inu.</small>
+    </div>
 
     <!-- Eldri leiðin: kóði án pósts. Póstar fá kóða í ritlinum hér fyrir ofan -->
     <details class="vp-card">

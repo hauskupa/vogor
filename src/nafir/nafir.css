@@ -8,7 +8,7 @@
   .vst [hidden] { display: none !important; }
   .vst p, .vst ul { margin: 0; }
   .vst ul { list-style: none; padding: 0; }
-  .vst-body { display: grid; gap: 3rem; }
+  .vst-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   .vst-small { font-size: .875rem; }
 
   .vst-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; }
