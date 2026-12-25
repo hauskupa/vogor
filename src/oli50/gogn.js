@@ -9,11 +9,11 @@ export const KVOLDID = {
   iso: "2027-01-30",
   stutt: "30.01.2027",
   stadur: "Tónabíó",
-  // Ókomið. Línan birtist um leið og annað er fyllt út, t.d. "19:00"
-  husidOpnar: "",
-  byrjar: "",
-  inngangur: "Hljómsveitirnar mínar síðustu 30 ár á einu kvöldi.",
-  kynnir: "Kynnir er Sveppi",
+  // Línan sést ekki ef hvort tveggja er tómt
+  husidOpnar: "19:00",
+  byrjar: "20:00",
+  inngangur: "Ég ætlaði bara að halda upp á fimmtugsafmælið mitt. Svo fór ég að telja hljómsveitirnar. Mig langar því að bjóða þér í Tónabíó. Við byrjum á léttum veitingum og færum okkur svo í salinn, þar sem ég ætla að fara yfir árin í tónlist. Eftir það tekur við hefðbundin veisla og við höldum áfram fram eftir kvöldi.",
+  kynnir: "Sverrir Þór heldur utan um að allt gangi vel fyrir sig, og aldrei að vita nema hann taki lagið.",
 };
 
 export const DAGSKRA = [

@@ -26,10 +26,10 @@ function bodskort($) {
   $("inngangur").textContent = KVOLDID.inngangur;
   $("kynnir").textContent = KVOLDID.kynnir;
   const timar = [
-    KVOLDID.husidOpnar && "Húsið opnar kl. " + KVOLDID.husidOpnar,
-    KVOLDID.byrjar && "Tónleikarnir byrja kl. " + KVOLDID.byrjar,
+    KVOLDID.husidOpnar && "Húsið opnar " + KVOLDID.husidOpnar,
+    KVOLDID.byrjar && "tónlist " + KVOLDID.byrjar,
   ].filter(Boolean);
-  $("timi").textContent = timar.join(". ");
+  $("timi").textContent = timar.join(", ");
   $("timi").hidden = !timar.length;
 
   // Númerin halda áfram yfir hlé
@@ -223,8 +223,8 @@ export function gestir(rot) {
     kafli: $("kvedja"),
     athuga: () => "Skrifaðu kveðju eða minningu.",
     takkTexti: (g) => (g.share
-      ? "Kveðjan er komin til skila. Hún getur birst á skjánum í salnum þegar búið er að fara yfir hana."
-      : "Kveðjan er komin til skila. Hún birtist ekki á skjánum, hún er bara fyrir Óla."),
+      ? "Ég geymi þetta með hinum demóunum. Kveðjan getur birst á skjánum í salnum þegar búið er að fara yfir hana."
+      : "Ég geymi þetta með hinum demóunum. Kveðjan birtist ekki á skjánum, hún er bara fyrir Óla."),
   });
   gjafabord($, rot, tenging);
 }
