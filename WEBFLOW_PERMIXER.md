@@ -101,6 +101,11 @@ svo hver sem hefur opnað annan hlekkinn fær hinn líka.
 heimaskjá iPads: sú útgáfa hefur sína eigin geymslu og lykillinn er farinn úr
 slóðinni. Webflow-röðunin á listanum skiptir þá bara máli.
 
+**Aðrar síður en Jólamixer** (t.d. `/mixer`): setja `data-pm-setlist="off"` á
+embed-ið við hlið `data-pm-song` (eða á `[data-pm-app]`). Þá er Sheet-ið aldrei
+sótt, þótt vafrinn sé með lykilinn, og röð CMS-listans gildir. ← → og
+„Næst:“ virka eftir þeirri röð.
+
 ## Á síðunni
 
 - Bilslá: play/pause

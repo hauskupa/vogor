@@ -252,6 +252,9 @@ export function setupPermixer() {
   let stageOpen = false;
   let lastAt = 0; // sæti lagsins sem er opið, ef það er tekið af listanum á meðan
   let setlistKey = "";
+  // data-pm-setlist="off" (á embed-inu eða [data-pm-app]): síðan er ekki tengd
+  // tónleikaröð Per, þótt vafrinn sé með lykilinn. Röð CMS-listans gildir.
+  const noSetlist = !!document.querySelector('[data-pm-setlist="off"]');
   let linkState = ""; // án lista: "nokey" | "badkey" | "loading" | "failed"
   let syncedAt = 0; // hvenær Sheet-ið svaraði síðast
   let syncFailed = "";
@@ -448,8 +451,9 @@ export function setupPermixer() {
   function renderStep() {
     const [prev, next] = neighbours();
     const [back, fwd] = els.step.querySelectorAll("[data-pm-step]");
-    back.hidden = !setlist || !prev;
-    fwd.hidden = !setlist || !next;
+    const ordered = setlist || noSetlist;
+    back.hidden = !ordered || !prev;
+    fwd.hidden = !ordered || !next;
     back.dataset.pmTarget = prev || "";
     fwd.dataset.pmTarget = next || "";
     back.textContent = prev ? `← ${titleOf(prev)}` : "";
@@ -775,6 +779,7 @@ export function setupPermixer() {
   }
 
   async function loadSetlist() {
+    if (noSetlist) return;
     setlistKey = readKey().key;
     if (!setlistKey) {
       linkState = "nokey";
@@ -1134,8 +1139,9 @@ export function setupPermixer() {
     const [prev, next] = neighbours();
     st.pos.textContent = at === -1 ? "–" : `${String(at + 1).padStart(2, "0")} / ${listed.length}`;
     // Án lykils er þetta röð CMS-listans, ekki kvöldsins
-    st.pos.classList.toggle("is-warning", !setlist && linkState !== "loading");
-    if (!setlist && linkState !== "loading") st.pos.textContent += " · ekki tónleikaröðin";
+    const unordered = !setlist && !noSetlist && linkState !== "loading";
+    st.pos.classList.toggle("is-warning", unordered);
+    if (unordered) st.pos.textContent += " · ekki tónleikaröðin";
     st.title.textContent = titleOf(current.id);
     st.key.textContent = keyLabel("±0");
     st.next.textContent = next ? `Næst: ${titleOf(next)}` : at === listed.length - 1 ? "Síðasta lag" : "";
@@ -1388,7 +1394,7 @@ export function setupPermixer() {
       if (e.target.closest?.("textarea, select, [contenteditable], input:not([type=range])")) return;
       e.preventDefault();
       togglePlay();
-    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && setlist && !editOrder) {
+    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && (setlist || noSetlist) && !editOrder) {
       // Sleðar nota örvarnar sjálfir
       if (e.target.closest?.("textarea, select, input, [contenteditable]")) return;
       e.preventDefault();
