@@ -17,6 +17,7 @@
 
 import { createStemEngine } from "./stemEngine.js";
 import { readKey, pasteKey, who, call, lengthSeconds, shortStamp } from "./permixerSetlist.js";
+import { DAGSKRA } from "./oli50/gogn.js";
 import css from "./permixer.css";
 
 const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -175,6 +176,25 @@ function readSongs() {
   });
 }
 
+// Lög sömu hljómsveitar saman, sveitirnar í röð dagskrárinnar á /oli50
+// ("Blindfold / Ampop" á við báðar). Sveitir utan hennar koma á eftir í röð
+// CMS-listans og lög án sveitar síðast. Innan sveitar gildir CMS-röðin.
+function groupByBand(songs) {
+  const programme = DAGSKRA.flatMap((h) => h.atridi).map((name) => [name, ...name.split("/")].map(slugify));
+  const seen = [...new Set(songs.map((s) => slugify(s.band)))];
+  const rank = (song) => {
+    const band = slugify(song.band);
+    if (!band) return Infinity;
+    const i = programme.findIndex((names) => names.includes(band));
+    return i === -1 ? programme.length + seen.indexOf(band) : i;
+  };
+  // Tvær sveitir í sama atriði mega ekki blandast heldur
+  return songs
+    .map((song) => ({ song, rank: rank(song), band: seen.indexOf(slugify(song.band)) }))
+    .sort((a, b) => (a.rank === b.rank ? a.band - b.band : a.rank - b.rank))
+    .map(({ song }) => song);
+}
+
 // -----------------------------------------------------------
 // Hjálparföll
 // -----------------------------------------------------------
@@ -247,6 +267,7 @@ export function setupPermixer() {
   const bandSongs = noSetlist && bandParam ? songs.filter((s) => slugify(s.band) === bandParam) : [];
   const onlyBand = bandSongs.length ? bandSongs[0].band : "";
   if (onlyBand) songs = bandSongs;
+  else if (noSetlist) songs = groupByBand(songs);
 
   if (!document.querySelector("style[data-pm-style]")) {
     const style = document.createElement("style");
@@ -416,8 +437,7 @@ export function setupPermixer() {
     return url.href;
   }
 
-  // Listinn undir heitum hljómsveitanna. Röð CMS-listans heldur sér, svo sveit
-  // sem kemur fram tvisvar fær tvær fyrirsagnir.
+  // Listinn undir heitum hljómsveitanna (groupByBand sér um röðina)
   function bandLists(listed, item) {
     const runs = [];
     listed.forEach((id, i) => {

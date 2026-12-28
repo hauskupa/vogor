@@ -115,17 +115,20 @@ Valfrjálst, notað á `/mixer`. Artist, TUNING og Structure eru reitir sem eru
 <div hidden data-pm-setlist="off" data-pm-song="[Slug]" data-pm-title="[Name]"
   data-pm-band="[Artist: Name]" data-pm-tuning="[Stem: TUNING]"
   data-stem-drums="…" …></div>
-<div hidden data-pm-notes>[Stem: Structure]</div>
 ```
 
 - `data-pm-band`: listinn skiptist undir heiti hljómsveitanna (bara með
-  `data-pm-setlist="off"`), í röð CMS-listans. Smellur á heitið opnar
+  `data-pm-setlist="off"`). Lög sömu sveitar safnast saman og sveitirnar koma í
+  röð dagskrárinnar á `/oli50` (`src/oli50/gogn.js`), svo Artist í CMS þarf að
+  heita það sama og þar. Aðrar sveitir koma á eftir. Innan sveitar gildir röð
+  CMS-listans. Smellur á heitið opnar
   `/mixer?band=stafraenn-hakon`, sem sýnir bara þeirra lög: hlekkurinn til að
   senda bandinu.
 - `data-pm-tuning`: gítarstillingin, undir titlinum og efst í sviðsham.
-- `data-pm-notes`: nótur um uppbyggingu, Rich text eða hreinn texti. Má líka
-  vera custom attribute á Rich text elementi í atriðinu. Í sviðsham birtast
-  þær ef lagið er ekki með neina kafla.
+- `data-pm-notes`: nótur um uppbyggingu. Custom attribute (gildi t.d. `on`) á
+  Rich Text elementi í atriðinu, tengdu við Structure úr Stem. Webflow býður
+  ekki Rich text reiti í embed-i. Í sviðsham birtast nóturnar ef lagið er ekki
+  með neina kafla.
 - Reitur sem er skrifaður sem `[Heiti]` í stað + Add Field er hunsaður.
 
 ## Á síðunni
