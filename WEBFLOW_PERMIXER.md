@@ -106,6 +106,28 @@ embed-ið við hlið `data-pm-song` (eða á `[data-pm-app]`). Þá er Sheet-ið
 sótt, þótt vafrinn sé með lykilinn, og röð CMS-listans gildir. ← → og
 „Næst:“ virka eftir þeirri röð.
 
+### Hljómsveitir, stilling og nótur
+
+Valfrjálst, notað á `/mixer`. Artist, TUNING og Structure eru reitir sem eru
+þegar til (Artist í kaflasafninu, hinir í LiveParts gegnum Stem):
+
+```html
+<div hidden data-pm-setlist="off" data-pm-song="[Slug]" data-pm-title="[Name]"
+  data-pm-band="[Artist: Name]" data-pm-tuning="[Stem: TUNING]"
+  data-stem-drums="…" …></div>
+<div hidden data-pm-notes>[Stem: Structure]</div>
+```
+
+- `data-pm-band`: listinn skiptist undir heiti hljómsveitanna (bara með
+  `data-pm-setlist="off"`), í röð CMS-listans. Smellur á heitið opnar
+  `/mixer?band=stafraenn-hakon`, sem sýnir bara þeirra lög: hlekkurinn til að
+  senda bandinu.
+- `data-pm-tuning`: gítarstillingin, undir titlinum og efst í sviðsham.
+- `data-pm-notes`: nótur um uppbyggingu, Rich text eða hreinn texti. Má líka
+  vera custom attribute á Rich text elementi í atriðinu. Í sviðsham birtast
+  þær ef lagið er ekki með neina kafla.
+- Reitur sem er skrifaður sem `[Heiti]` í stað + Add Field er hunsaður.
+
 ## Á síðunni
 
 - Bilslá: play/pause

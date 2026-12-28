@@ -166,6 +166,22 @@
   color: var(--pm-muted);
 }
 
+.pm-songs-sub:first-child {
+  margin-top: 0;
+}
+
+.pm-songs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pm-songs a:hover,
+.pm-songs-head a {
+  color: var(--pm-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .pm-songs ul {
   list-style: none;
   margin: 0;
@@ -404,6 +420,35 @@
   line-height: 1.15;
   font-weight: 700;
   color: var(--pm-fg);
+}
+
+/* Hljómsveit og stilling, undir titlinum */
+.pm-meta {
+  margin: -12px 0 20px;
+  font-size: 14px;
+  color: var(--pm-muted);
+}
+
+.pm-meta b {
+  font-family: var(--pm-mono);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--pm-accent);
+}
+
+.pm-notes {
+  margin-top: 24px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--pm-fg);
+}
+
+.pm-notes p,
+.pm-stage-notes p {
+  margin: 0 0 0.8em;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
 }
 
 .pm-transport {
@@ -844,6 +889,14 @@ html.pm-stage-on body {
   font-size: 24px;
   font-weight: 700;
   color: var(--pm-fg);
+}
+
+.pm-stage-tuning {
+  flex: none;
+  font-family: var(--pm-mono);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--pm-accent);
 }
 
 .pm-stage-tr {

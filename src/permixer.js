@@ -9,6 +9,7 @@
 // og kaflahólfin sem fyrir eru: hvert hólf er foreldri [data-chords] og
 // geymir fyrirsögn (h2), texta (.w-richtext) og endurtekningar (.kafli-repeat).
 // Rásir: "drums: https://…" á hverri línu. Kaflatímar: "0:00, 0:12, 0:58".
+// Valfrjálst: data-pm-band, data-pm-tuning og [data-pm-notes] í atriðinu.
 // Sjá WEBFLOW_PERMIXER.md.
 //
 // Með lykli (?k=…) bætist við tónleikaröð, kynningar og nótur frá æfingum úr
@@ -126,6 +127,27 @@ function readSections(item) {
     .filter(Boolean);
 }
 
+// Reitur úr CMS. "[Heiti]" stendur eftir ef reiturinn var skrifaður í embed-ið
+// í stað þess að vera settur inn með + Add Field.
+function bound(text) {
+  const value = clean(text);
+  return /^\[[^\]]*\]$/.test(value) ? "" : value;
+}
+
+// Nótur: [data-pm-notes] einhvers staðar í atriðinu, Rich text eða hreinn texti
+function readNotes(item) {
+  const el = item.querySelector("[data-pm-notes]");
+  if (!el || !bound(el.textContent)) return null;
+  const notes = document.createElement("div");
+  notes.append(...Array.from(el.cloneNode(true).childNodes));
+  if (!notes.children.length) notes.style.whiteSpace = "pre-line";
+  // Webflow skilur oft eftir tómar málsgreinar aftast
+  while (notes.lastElementChild && !clean(notes.lastElementChild.textContent) && !clean(notes.lastChild.textContent)) {
+    notes.lastChild.remove();
+  }
+  return notes;
+}
+
 function readSongs() {
   return Array.from(document.querySelectorAll("[data-pm-song]")).map((el, index) => {
     const item = el.closest(".w-dyn-item") || el.parentElement;
@@ -141,7 +163,15 @@ function readSongs() {
       section.start = times[i] ?? null;
     });
 
-    return { id, title, stems: readStems(el), sections };
+    return {
+      id,
+      title,
+      stems: readStems(el),
+      sections,
+      band: bound(el.getAttribute("data-pm-band")),
+      tuning: bound(el.getAttribute("data-pm-tuning")),
+      notes: readNotes(item),
+    };
   });
 }
 
@@ -205,8 +235,18 @@ function firstRoot(song) {
 // Síðan
 // -----------------------------------------------------------
 export function setupPermixer() {
-  const songs = readSongs();
+  let songs = readSongs();
   if (!songs.length) return;
+
+  // data-pm-setlist="off" (á embed-inu eða [data-pm-app]): síðan er ekki tengd
+  // tónleikaröð Per, þótt vafrinn sé með lykilinn. Röð CMS-listans gildir.
+  const noSetlist = !!document.querySelector('[data-pm-setlist="off"]');
+
+  // ?band=stafraenn-hakon: bara lög þeirrar hljómsveitar. Óþekkt heiti sýnir allt.
+  const bandParam = slugify(new URL(location.href).searchParams.get("band") || "");
+  const bandSongs = noSetlist && bandParam ? songs.filter((s) => slugify(s.band) === bandParam) : [];
+  const onlyBand = bandSongs.length ? bandSongs[0].band : "";
+  if (onlyBand) songs = bandSongs;
 
   if (!document.querySelector("style[data-pm-style]")) {
     const style = document.createElement("style");
@@ -252,9 +292,6 @@ export function setupPermixer() {
   let stageOpen = false;
   let lastAt = 0; // sæti lagsins sem er opið, ef það er tekið af listanum á meðan
   let setlistKey = "";
-  // data-pm-setlist="off" (á embed-inu eða [data-pm-app]): síðan er ekki tengd
-  // tónleikaröð Per, þótt vafrinn sé með lykilinn. Röð CMS-listans gildir.
-  const noSetlist = !!document.querySelector('[data-pm-setlist="off"]');
   let linkState = ""; // án lista: "nokey" | "badkey" | "loading" | "failed"
   let syncedAt = 0; // hvenær Sheet-ið svaraði síðast
   let syncFailed = "";
@@ -273,6 +310,7 @@ export function setupPermixer() {
         </span>
       </div>
       <h1 class="pm-title" data-pm-el="title"></h1>
+      <p class="pm-meta" data-pm-el="meta" hidden></p>
       <div class="pm-transport">
         <button type="button" class="pm-play" data-pm-el="play" aria-label="Spila">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="pm-icon-play"><path d="M8 5v14l11-7z"/></svg>
@@ -297,6 +335,7 @@ export function setupPermixer() {
           <p class="pm-status" data-pm-el="status" aria-live="polite"></p>
         </div>
       </form>
+      <div class="pm-notes" data-pm-el="notes" hidden></div>
       <div class="pm-structure" data-pm-el="structure"></div>
       <div class="pm-toolbar" data-pm-el="toolbar">
         <div class="pm-views" role="group" aria-label="Sýn">${VIEWS.map(
@@ -329,6 +368,8 @@ export function setupPermixer() {
     status: $("status"),
     toolbar: $("toolbar"),
     title: $("title"),
+    meta: $("meta"),
+    notes: $("notes"),
     play: $("play"),
     time: $("time"),
     seek: $("seek"),
@@ -364,6 +405,34 @@ export function setupPermixer() {
     if (!setlist) return { listed: songs.map((s) => s.id), other: [] };
     const listed = editOrder || setlist.order;
     return { listed, other: songs.map((s) => s.id).filter((id) => !listed.includes(id)) };
+  }
+
+  // Full slóð, því Webflow setur <base> á síðuna
+  function bandUrl(band) {
+    const url = new URL(location.href);
+    url.hash = "";
+    if (band) url.searchParams.set("band", slugify(band));
+    else url.searchParams.delete("band");
+    return url.href;
+  }
+
+  // Listinn undir heitum hljómsveitanna. Röð CMS-listans heldur sér, svo sveit
+  // sem kemur fram tvisvar fær tvær fyrirsagnir.
+  function bandLists(listed, item) {
+    const runs = [];
+    listed.forEach((id, i) => {
+      const band = byId.get(id).band;
+      if (!runs.length || runs[runs.length - 1].band !== band) runs.push({ band, rows: [] });
+      runs[runs.length - 1].rows.push(item(id, i));
+    });
+    return runs
+      .map(({ band, rows }) => {
+        const name = band
+          ? `<a href="${esc(bandUrl(band))}" title="Bara lög ${esc(band)}">${esc(band)}</a>`
+          : "Annað";
+        return `<p class="pm-songs-sub">${name}</p><ol>${rows.join("")}</ol>`;
+      })
+      .join("");
   }
 
   function renderNav(message) {
@@ -418,6 +487,13 @@ export function setupPermixer() {
           }
         </div>`;
     }
+    if (onlyBand) {
+      head = `<div class="pm-songs-head">
+          <span class="pm-total">${esc(onlyBand)}</span>
+          <a href="${esc(bandUrl(""))}">Sýna öll lögin</a>
+        </div>`;
+    }
+    const byBand = noSetlist && !onlyBand && songs.some((s) => s.band);
     const foot = editing
       ? `<div class="pm-order-foot">
           ${who.get() ? "" : whoSelect()}
@@ -431,7 +507,11 @@ export function setupPermixer() {
     els.nav.classList.remove("is-dragging");
     els.nav.classList.toggle("is-editing", editing);
     els.nav.innerHTML = `${head}
-      <ol>${listed.filter((id) => byId.has(id)).map((id) => item(id, listed.indexOf(id))).join("")}</ol>
+      ${
+        byBand
+          ? bandLists(listed, item)
+          : `<ol>${listed.filter((id) => byId.has(id)).map((id) => item(id, listed.indexOf(id))).join("")}</ol>`
+      }
       ${other.length ? `<p class="pm-songs-sub">Utan lagalista</p><ul>${other.map((id) => item(id, null)).join("")}</ul>` : ""}
       ${foot}`;
   }
@@ -510,6 +590,10 @@ export function setupPermixer() {
     renderStep();
     renderPer();
     els.title.textContent = titleOf(song.id);
+    els.meta.hidden = !song.band && !song.tuning;
+    els.meta.innerHTML = [esc(song.band || ""), song.tuning ? `<b>${esc(song.tuning)}</b>` : ""].filter(Boolean).join(" · ");
+    els.notes.hidden = !song.notes;
+    els.notes.replaceChildren(...(song.notes ? [song.notes.cloneNode(true)] : []));
     els.play.disabled = !song.stems.length;
     els.note.hidden = !!song.stems.length;
     els.note.textContent = song.missing
@@ -1114,6 +1198,7 @@ export function setupPermixer() {
     <div class="pm-stage-head">
       <span class="pm-stage-pos" data-pm-st="pos"></span>
       <span class="pm-stage-title" data-pm-st="title"></span>
+      <span class="pm-stage-tuning" data-pm-st="tuning"></span>
       <span class="pm-stage-tr" role="group" aria-label="Transpose">
         <button type="button" data-pm-st-tr="-1" aria-label="Lækka um hálftón">−</button>
         <span class="pm-stage-key" data-pm-st="key"></span>
@@ -1143,6 +1228,8 @@ export function setupPermixer() {
     st.pos.classList.toggle("is-warning", unordered);
     if (unordered) st.pos.textContent += " · ekki tónleikaröðin";
     st.title.textContent = titleOf(current.id);
+    st.tuning.textContent = current.tuning || "";
+    st.tuning.hidden = !current.tuning;
     st.key.textContent = keyLabel("±0");
     st.next.textContent = next ? `Næst: ${titleOf(next)}` : at === listed.length - 1 ? "Síðasta lag" : "";
     st.prev.hidden = !prev;
@@ -1153,6 +1240,12 @@ export function setupPermixer() {
     renderStageHead();
     fillSections(st.body, current, false);
     if (current.sections.length) {
+      fitStage();
+    } else if (current.notes) {
+      // Engir kaflar komnir: nóturnar eru þá það sem hægt er að spila eftir
+      const notes = current.notes.cloneNode(true);
+      notes.classList.add("pm-stage-notes");
+      st.body.replaceChildren(notes);
       fitStage();
     } else {
       st.body.innerHTML = `<p class="pm-stage-empty">Engir hljómar eða texti komnir fyrir þetta lag.</p>`;
@@ -1249,7 +1342,7 @@ export function setupPermixer() {
     }
     guardHistory();
     renderStage();
-    document.fonts?.ready.then(() => stageOpen && fitStage());
+    document.fonts?.ready.then(() => stageOpen && (current.sections.length || current.notes) && fitStage());
   }
 
   function closeStage() {
@@ -1297,7 +1390,7 @@ export function setupPermixer() {
     fitQueued = true;
     requestAnimationFrame(() => {
       fitQueued = false;
-      if (stageOpen) fitStage();
+      if (stageOpen && (current.sections.length || current.notes)) fitStage();
     });
   });
 
