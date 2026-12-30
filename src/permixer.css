@@ -744,6 +744,42 @@ button.pm-seg:hover {
   text-align: left;
 }
 
+.pm-section-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.pm-section-row .pm-section-head {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  align-items: center;
+}
+
+.pm-section-loop {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--pm-line) !important;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--pm-muted) !important;
+  background: var(--pm-control);
+}
+
+.pm-section-loop:hover {
+  color: var(--pm-fg) !important;
+}
+
+.pm-section-loop[aria-pressed="true"] {
+  border-color: transparent !important;
+  background: var(--pm-accent);
+  color: #121410 !important;
+}
+
 .pm .pm-label {
   font-family: var(--pm-mono);
 }
@@ -862,6 +898,11 @@ button.pm-section-head:hover .pm-label,
 .pm-strip.is-silent .pm-strip-name,
 .pm-strip.is-silent .pm-vol {
   opacity: 0.4;
+}
+
+/* Rásin hlóðst ekki */
+.pm-strip.is-dead .pm-strip-name {
+  text-decoration: line-through;
 }
 
 .pm-strip-name {

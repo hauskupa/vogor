@@ -22,7 +22,10 @@ stíla í Designer.
      birtist sem `Guitar 1` fyrir `guitar1`.
    - **Kaflatímar**: Plain text. Byrjun hvers kafla í sömu röð og kaflarnir,
      `m:ss` aðskilið með kommu: `0:00, 0:40, 1:20, 2:00`. Valfrjálst; án þeirra
-     virkar allt nema hopp á kafla og merking á núverandi kafla.
+     virkar allt nema hopp á kafla, kaflalúppa og merking á núverandi kafla.
+     Brot úr sekúndu eru leyfð (`0:13.45`) og þarf til að lúppan haldi takti:
+     heil sekúnda skeikar allt að einu slagi. **Kafli án hljóma og texta sést
+     ekki og fær engan tíma** (t.d. trommuintro), annars hliðrast allir hinir.
 
 2. **Embed í collection-atriðinu** (hvar sem er inni í atriðinu). Hvert `[…]`
    er sett inn með **+ Add Field**:
@@ -140,6 +143,10 @@ Valfrjálst, notað á `/mixer`. Artist, TUNING og Structure eru reitir sem eru
   (takkar eða lyklaborð). Hraði 50, 75, 85 og 100% með sömu tónhæð. Hvort
   tveggja geymist í tækinu, per lag.
 - Smellt á kafla (stikan eða fyrirsögn kaflans): hoppar þangað og spilar
+- ↻ við kafla lúppar hann, frá byrjun hans að byrjun næsta kafla. Aftur á ↻
+  slekkur og lagið heldur áfram.
+- Rás sem hlóðst ekki er yfirstrikuð, telst ekki með og sóló á henni þaggar
+  ekki hinar.
 - Transpose breytir hljómaheitunum, ekki hljóðinu. Tækið man tóninn per lag.
 - Mix (styrkur, pan, mute, solo) geymist á meðan síðan er opin, per lag
 

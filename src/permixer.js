@@ -8,7 +8,7 @@
 //        data-pm-stems="[Rásir]" data-pm-times="[Kaflatímar]"></div>
 // og kaflahólfin sem fyrir eru: hvert hólf er foreldri [data-chords] og
 // geymir fyrirsögn (h2), texta (.w-richtext) og endurtekningar (.kafli-repeat).
-// Rásir: "drums: https://…" á hverri línu. Kaflatímar: "0:00, 0:12, 0:58".
+// Rásir: "drums: https://…" á hverri línu. Kaflatímar: "0:00, 0:12.45, 0:58".
 // Valfrjálst: data-pm-band, data-pm-tuning og [data-pm-notes] í atriðinu.
 // Sjá WEBFLOW_PERMIXER.md.
 //
@@ -700,13 +700,14 @@ export function setupPermixer() {
 
   function renderSections() {
     fillSections(els.sections, current, true);
+    renderSectionLoops();
     app.querySelectorAll("[data-pm-view]").forEach((b) => {
       b.setAttribute("aria-pressed", b.dataset.pmView === view ? "true" : "false");
     });
   }
 
   // Kaflar lagsins inn í container; á sviðinu (jumpable = false) hoppar
-  // smellur á kafla ekki í hljóðið
+  // smellur á kafla ekki í hljóðið og ekki er hægt að lúppa hann
   function fillSections(container, song, jumpable) {
     const steps = transpose.get(song.id) || 0;
     container.dataset.view = view;
@@ -716,11 +717,19 @@ export function setupPermixer() {
       section.className = "pm-section";
       section.dataset.pmSection = i;
       const jump = jumpable && s.start !== null && song.stems.length;
+      const label = esc(s.label || `Kafli ${i + 1}`);
+      const head = `
+          <span class="pm-label">${label}${s.repeat ? ` ×${s.repeat}` : ""}</span>
+          ${s.start !== null ? `<span class="pm-start">${formatTime(s.start)}</span>` : ""}`;
       section.innerHTML = `
-        <${jump ? 'button type="button"' : "div"} class="pm-section-head" ${jump ? `data-pm-jump="${i}"` : ""}>
-          <span class="pm-label">${esc(s.label || `Kafli ${i + 1}`)}${s.repeat ? ` ×${s.repeat}` : ""}</span>
-          ${s.start !== null ? `<span class="pm-start">${formatTime(s.start)}</span>` : ""}
-        </${jump ? "button" : "div"}>
+        ${
+          jump
+            ? `<div class="pm-section-row">
+          <button type="button" class="pm-section-head" data-pm-jump="${i}">${head}</button>
+          <button type="button" class="pm-section-loop" data-pm-loop-section="${i}" aria-pressed="false" aria-label="Lúppa kaflann ${label}" title="Lúppa kaflann">↻</button>
+        </div>`
+            : `<div class="pm-section-head">${head}</div>`
+        }
         ${s.chords ? `<div class="pm-chords">${esc(transposeLine(s.chords, steps))}</div>` : ""}`;
       if (s.lyrics) {
         const lyrics = document.createElement("div");
@@ -783,18 +792,21 @@ export function setupPermixer() {
   function renderMixState() {
     const state = engine.getSong(current.id);
     if (!state) return;
-    const anySolo = state.tracks.some((t) => t.soloed);
+    const anySolo = state.tracks.some((t) => t.soloed && !t.dead);
     let audible = 0;
     state.tracks.forEach((t) => {
       const strip = els.strips.querySelector(`[data-pm-strip="${CSS.escape(t.id)}"]`);
-      const silent = t.muted || (anySolo && !t.soloed);
+      const silent = t.dead || t.muted || (anySolo && !t.soloed);
       if (!silent) audible += 1;
       if (!strip) return;
       strip.classList.toggle("is-silent", silent);
+      strip.classList.toggle("is-dead", t.dead);
       strip.querySelector("[data-pm-mute]").setAttribute("aria-pressed", t.muted);
       strip.querySelector("[data-pm-solo]").setAttribute("aria-pressed", t.soloed);
     });
-    els.count.textContent = `${audible} af ${state.tracks.length} rásum`;
+    const dead = state.tracks.filter((t) => t.dead).length;
+    els.count.textContent =
+      `${audible} af ${state.tracks.length} rásum` + (dead ? ` · ${dead} hlóðst ekki` : "");
   }
 
   function renderTime(time) {
@@ -889,6 +901,40 @@ export function setupPermixer() {
     }
   }
 
+  // Kaflinn endar þar sem sá næsti byrjar, sá síðasti þar sem lagið endar
+  function sectionLoop(i) {
+    const a = current.sections[i].start;
+    const b = sectionEnd(current, i);
+    return a !== null && b - a >= MIN_LOOP ? { a, b } : null;
+  }
+
+  function isSectionLoop(i) {
+    const p = practiceOf();
+    const loop = p.on && sectionLoop(i);
+    return !!loop && Math.abs(p.a - loop.a) < 0.05 && Math.abs(p.b - loop.b) < 0.05;
+  }
+
+  let waitingLoop = null; // síðasti kaflinn, valinn áður en lengd lagsins er þekkt
+  function loopSection(i) {
+    waitingLoop = null;
+    if (isSectionLoop(i)) {
+      setPractice({ on: false });
+      return;
+    }
+    const loop = sectionLoop(i);
+    if (loop) setPractice({ ...loop, on: true });
+    else if (!duration()) waitingLoop = { song: current, i };
+    // Sé kaflinn þegar í gangi heldur hann áfram, annars er hoppað á hann
+    const now = engine.getTime(current.id);
+    if (!loop || !engine.isPlaying(current.id) || now < loop.a || now >= loop.b) jumpTo(i);
+  }
+
+  function renderSectionLoops() {
+    els.sections.querySelectorAll("[data-pm-loop-section]").forEach((b) => {
+      b.setAttribute("aria-pressed", isSectionLoop(Number(b.dataset.pmLoopSection)));
+    });
+  }
+
   function setSpeed(value) {
     engine.setSpeed(value);
     setPractice({ speed: value });
@@ -904,6 +950,7 @@ export function setupPermixer() {
     button("on").disabled = !whole;
     button("on").setAttribute("aria-pressed", p.on);
     button("clear").hidden = p.a === null && p.b === null;
+    renderSectionLoops();
     els.practice.querySelectorAll("[data-pm-speed]").forEach((b) => {
       b.setAttribute("aria-pressed", Number(b.dataset.pmSpeed) === p.speed);
     });
@@ -1261,6 +1308,8 @@ export function setupPermixer() {
       renderSections();
       activeSection = -1;
       renderTime(engine.getTime(current.id));
+    } else if (d.pmLoopSection !== undefined) {
+      loopSection(Number(d.pmLoopSection));
     } else if (d.pmLoop) {
       setLoop(d.pmLoop);
     } else if (d.pmSpeed) {
@@ -1672,10 +1721,19 @@ export function setupPermixer() {
     if (els.structure.dataset.duration !== String(duration())) {
       els.structure.dataset.duration = String(duration());
       renderStructure();
+      if (waitingLoop && duration()) {
+        const loop = waitingLoop.song === current && sectionLoop(waitingLoop.i);
+        waitingLoop = null;
+        if (loop) setPractice({ ...loop, on: true });
+      }
       renderPractice();
       activeSection = -1;
     }
     renderTime(time);
+  });
+
+  engine.on("tracks", ({ songId }) => {
+    if (songId === current.id) renderMixState();
   });
 
   renderSong();

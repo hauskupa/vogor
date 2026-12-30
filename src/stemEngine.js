@@ -173,7 +173,7 @@ export function createStemEngine({
     song.tracks.forEach((track) => {
       if (track.audio) {
         if (!track.audio.getAttribute("src")) {
-          track.dead = false;
+          setDead(song, track, false);
           track.audio.src = track.url;
           track.audio.load();
         }
@@ -216,7 +216,7 @@ export function createStemEngine({
       audio.addEventListener("ended", () => onEnded(song));
       audio.addEventListener("error", () => {
         if (!audio.getAttribute("src")) return; // afhlaðið viljandi
-        track.dead = true;
+        setDead(song, track, true);
         console.warn(`stems: track ${track.id} failed to load`, track.url);
       });
 
@@ -230,9 +230,18 @@ export function createStemEngine({
     return song.tracks.filter((t) => t.audio && !t.dead);
   }
 
+  // Rás sem næst ekki í dettur út; "tracks" lætur viðmótið vita
+  function setDead(song, track, dead) {
+    if (track.dead === dead) return;
+    track.dead = dead;
+    applyMix(song);
+    emit("tracks", { songId: song.id });
+  }
+
   function applyMix(song, immediate = false) {
     if (!ctx) return;
-    const anySolo = song.tracks.some((t) => t.soloed);
+    // Sóló á rás sem hlóðst ekki má ekki þagga hinar
+    const anySolo = song.tracks.some((t) => t.soloed && !t.dead);
     song.tracks.forEach((t) => {
       if (!t.gain) return;
       const value = t.muted || (anySolo && !t.soloed) ? 0 : t.volume;
@@ -318,7 +327,7 @@ export function createStemEngine({
 
     ready.forEach((ok, i) => {
       if (!ok) {
-        tracks[i].dead = true;
+        setDead(song, tracks[i], true);
         console.warn(`stems: track ${tracks[i].id} not ready, skipping it`);
       }
     });
