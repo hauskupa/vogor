@@ -54,6 +54,9 @@ const GRIP = `<svg viewBox="0 0 10 16" aria-hidden="true">${[3, 8, 13]
 
 const SETLIST_CACHE = "pm-lagalisti";
 const TRANSPOSE_KEY = "pm-transpose";
+const PRACTICE_KEY = "pm-aefing";
+const SPEEDS = [0.5, 0.75, 0.85, 1];
+const MIN_LOOP = 0.5; // stysta lúppa í sek.
 
 const VIEWS = [
   ["both", "Bæði"],
@@ -316,6 +319,17 @@ export function setupPermixer() {
       if (Number.isInteger(n) && n) transpose.set(id, n);
     });
   } catch {}
+  // songId -> { a, b, on, speed }: lúppan (sek.) og hraðinn, geymt í tækinu
+  const practice = new Map();
+  try {
+    Object.entries(JSON.parse(localStorage.getItem(PRACTICE_KEY) || "{}")).forEach(([id, p]) => {
+      const time = (v) => (Number.isFinite(v) && v >= 0 ? v : null);
+      const a = time(p?.a);
+      const b = time(p?.b);
+      const valid = a !== null && b !== null && b - a >= MIN_LOOP;
+      practice.set(id, { a, b, on: valid && !!p.on, speed: SPEEDS.includes(p?.speed) ? p.speed : 1 });
+    });
+  } catch {}
   let view = "both";
   let current = songs.find((s) => `#${s.id}` === location.hash) || songs[0];
   let dragging = false;
@@ -359,7 +373,22 @@ export function setupPermixer() {
           <svg viewBox="0 0 24 24" aria-hidden="true" class="pm-icon-pause"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
         </button>
         <span class="pm-time" data-pm-el="time">0:00 / 0:00</span>
-        <input type="range" class="pm-seek" data-pm-el="seek" min="0" max="1000" value="0" aria-label="Staðsetning í laginu">
+        <span class="pm-seek-box">
+          <input type="range" class="pm-seek" data-pm-el="seek" min="0" max="1000" value="0" aria-label="Staðsetning í laginu">
+          <span class="pm-loop-range" data-pm-el="loop-range" hidden></span>
+        </span>
+        <div class="pm-practice" data-pm-el="practice">
+          <div class="pm-practice-group" role="group" aria-label="Lúppa">
+            <button type="button" data-pm-loop="a" title="Lúppan byrjar hér (A)"></button>
+            <button type="button" data-pm-loop="b" title="Lúppan endar hér (B)"></button>
+            <button type="button" data-pm-loop="on" title="Kveikja eða slökkva á lúppunni (L)">↻ Lúppa</button>
+            <button type="button" class="pm-link" data-pm-loop="clear">Hreinsa</button>
+          </div>
+          <div class="pm-practice-group" role="group" aria-label="Hraði">
+            <span>Hraði</span>
+            ${SPEEDS.map((v) => `<button type="button" data-pm-speed="${v}">${Math.round(v * 100)}%</button>`).join("")}
+          </div>
+        </div>
       </div>
       <p class="pm-note" data-pm-el="note" hidden></p>
       <form class="pm-per" data-pm-el="per" hidden>
@@ -415,6 +444,8 @@ export function setupPermixer() {
     play: $("play"),
     time: $("time"),
     seek: $("seek"),
+    practice: $("practice"),
+    loopRange: $("loop-range"),
     note: $("note"),
     structure: $("structure"),
     key: $("key"),
@@ -646,6 +677,8 @@ export function setupPermixer() {
     renderSections();
     renderKey();
     renderStrips();
+    engine.setSpeed(practiceOf().speed);
+    renderPractice();
     renderTime(engine.getTime(song.id));
     if (stageOpen) renderStage();
   }
@@ -821,6 +854,91 @@ export function setupPermixer() {
       engine.seek(start, current.id);
     }
   }
+
+  // -- Lúppa og hraði --
+
+  function practiceOf(id = current.id) {
+    return practice.get(id) || { a: null, b: null, on: false, speed: 1 };
+  }
+
+  function setPractice(patch) {
+    const p = { ...practiceOf(), ...patch };
+    if (p.a === null && p.b === null && p.speed === 1) practice.delete(current.id);
+    else practice.set(current.id, p);
+    try {
+      localStorage.setItem(PRACTICE_KEY, JSON.stringify(Object.fromEntries(practice)));
+    } catch {}
+    renderPractice();
+  }
+
+  function setLoop(what) {
+    const p = practiceOf();
+    const now = engine.getTime(current.id);
+    if (what === "a") {
+      const keepB = p.b !== null && p.b - now >= MIN_LOOP;
+      setPractice({ a: now, b: keepB ? p.b : null, on: keepB && p.on });
+    } else if (what === "b") {
+      const a = p.a ?? 0;
+      if (now - a >= MIN_LOOP) setPractice({ a, b: now, on: true });
+    } else if (what === "on") {
+      if (p.a === null || p.b === null) return;
+      setPractice({ on: !p.on });
+      if (!p.on && (now < p.a || now > p.b)) engine.seek(p.a, current.id);
+    } else {
+      setPractice({ a: null, b: null, on: false });
+    }
+  }
+
+  function setSpeed(value) {
+    engine.setSpeed(value);
+    setPractice({ speed: value });
+  }
+
+  function renderPractice() {
+    const p = practiceOf();
+    const whole = p.a !== null && p.b !== null;
+    els.practice.hidden = !current.stems.length;
+    const button = (key) => els.practice.querySelector(`[data-pm-loop="${key}"]`);
+    button("a").textContent = p.a === null ? "A" : `A ${formatTime(p.a)}`;
+    button("b").textContent = p.b === null ? "B" : `B ${formatTime(p.b)}`;
+    button("on").disabled = !whole;
+    button("on").setAttribute("aria-pressed", p.on);
+    button("clear").hidden = p.a === null && p.b === null;
+    els.practice.querySelectorAll("[data-pm-speed]").forEach((b) => {
+      b.setAttribute("aria-pressed", Number(b.dataset.pmSpeed) === p.speed);
+    });
+    const total = duration();
+    els.loopRange.hidden = !whole || !total;
+    if (whole && total) {
+      els.loopRange.classList.toggle("is-on", p.on);
+      els.loopRange.style.setProperty("--pm-a", p.a / total);
+      els.loopRange.style.setProperty("--pm-b", Math.min(1, p.b / total));
+    }
+  }
+
+  // "time" kemur bara á 200 ms fresti, of gróft fyrir lúppu. Bara þegar spilað
+  // er yfir B: sé hoppað fram fyrir B heldur lagið áfram.
+  let loopSong = null;
+  let loopAt = 0;
+  setInterval(() => {
+    const p = practiceOf();
+    // Fylgst með líka þegar slökkt er: B setur lúppuna í gang á staðnum
+    if (!engine.isPlaying(current.id)) {
+      loopSong = null;
+      return;
+    }
+    const now = engine.getTime(current.id);
+    // Vélin stoppar lagið sjálf rétt fyrir endann
+    const total = duration();
+    const end = total ? Math.min(p.b, total - 0.4) : p.b;
+    const crossed = p.on && loopSong === current && loopAt <= end && now >= end && now - loopAt < 1;
+    loopSong = current;
+    loopAt = now;
+    if (crossed) {
+      loopAt = p.a;
+      engine.seek(p.a, current.id);
+    }
+  }, 30);
 
   // Transpose um hálftóna, á bilinu −6 til +5 (12 hálftónar = sami tónn)
   function shiftKey(by) {
@@ -1143,6 +1261,10 @@ export function setupPermixer() {
       renderSections();
       activeSection = -1;
       renderTime(engine.getTime(current.id));
+    } else if (d.pmLoop) {
+      setLoop(d.pmLoop);
+    } else if (d.pmSpeed) {
+      setSpeed(Number(d.pmSpeed));
     } else if (d.pmTranspose) {
       shiftKey(Number(d.pmTranspose));
     } else if (d.pmEl === "reset") {
@@ -1528,6 +1650,9 @@ export function setupPermixer() {
       if (e.target.closest?.("textarea, select, [contenteditable], input:not([type=range])")) return;
       e.preventDefault();
       togglePlay();
+    } else if (["a", "b", "l"].includes(e.key.toLowerCase()) && current.stems.length) {
+      if (e.target.closest?.("textarea, select, [contenteditable], input:not([type=range])")) return;
+      setLoop({ a: "a", b: "b", l: "on" }[e.key.toLowerCase()]);
     } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && (setlist || noSetlist) && !editOrder) {
       // Sleðar nota örvarnar sjálfir
       if (e.target.closest?.("textarea, select, input, [contenteditable]")) return;
@@ -1547,6 +1672,7 @@ export function setupPermixer() {
     if (els.structure.dataset.duration !== String(duration())) {
       els.structure.dataset.duration = String(duration());
       renderStructure();
+      renderPractice();
       activeSection = -1;
     }
     renderTime(time);

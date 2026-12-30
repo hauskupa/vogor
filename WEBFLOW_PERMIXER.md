@@ -136,6 +136,9 @@ Valfrjálst, notað á `/mixer`. Artist, TUNING og Structure eru reitir sem eru
 ## Á síðunni
 
 - Bilslá: play/pause
+- Lúppa: A setur byrjun og B enda þar sem lagið er statt, L kveikir og slekkur
+  (takkar eða lyklaborð). Hraði 50, 75, 85 og 100% með sömu tónhæð. Hvort
+  tveggja geymist í tækinu, per lag.
 - Smellt á kafla (stikan eða fyrirsögn kaflans): hoppar þangað og spilar
 - Transpose breytir hljómaheitunum, ekki hljóðinu. Tækið man tóninn per lag.
 - Mix (styrkur, pan, mute, solo) geymist á meðan síðan er opin, per lag
