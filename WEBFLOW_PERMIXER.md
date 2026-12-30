@@ -70,6 +70,8 @@ Fyrsta regla sem passar við heiti rásar (lágstafir) ræður:
 | Blástur | trombone, trumpet, sax, horn, brass |
 | Annað | allt annað |
 
+Hver hópur á sinn lit í mixernum (`COLORS` í `src/permixer.js`); bassinn er með eigin lit.
+
 ## Tónleikaröð, kynningar og nótur
 
 Með lykli í slóðinni (`/per/jolamixer?k=…`) sækir síðan lagalista bandsins úr

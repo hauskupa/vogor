@@ -36,6 +36,18 @@ const GROUPS = [
 ];
 const GROUP_ORDER = ["Taktur", "Rafgítarar", "Kassagítarar", "Hljómborð", "Söngur", "Blástur", "Annað"];
 
+// Litur hljóðfærisins í mixernum
+const COLORS = {
+  Taktur: "#f1977e",
+  Rafgítarar: "#84cfbe",
+  Kassagítarar: "#d9b38c",
+  Hljómborð: "#8bb4df",
+  Söngur: "#cb9dce",
+  Blástur: "#e6a56b",
+  Annað: "#a4b49a",
+};
+const BASS_COLOR = "#ebcb7b";
+
 const GRIP = `<svg viewBox="0 0 10 16" aria-hidden="true">${[3, 8, 13]
   .map((y) => `<circle cx="2.5" cy="${y}" r="1.5"/><circle cx="7.5" cy="${y}" r="1.5"/>`)
   .join("")}</svg>`;
@@ -218,6 +230,10 @@ function groupOf(stem) {
   return GROUPS.find(([, re]) => re.test(key))[0];
 }
 
+function colorOf(stem) {
+  return /bass/.test(stem.name.toLowerCase()) ? BASS_COLOR : COLORS[groupOf(stem)];
+}
+
 function transposeChord(chord, steps) {
   return chord
     .split("/")
@@ -330,8 +346,13 @@ export function setupPermixer() {
           <button type="button" class="pm-stage-open" data-pm-el="stage-open">Sviðshamur</button>
         </span>
       </div>
-      <h1 class="pm-title" data-pm-el="title"></h1>
-      <p class="pm-meta" data-pm-el="meta" hidden></p>
+      <div class="pm-head">
+        <span class="pm-disc" aria-hidden="true"></span>
+        <div>
+          <p class="pm-meta" data-pm-el="meta" hidden></p>
+          <h1 class="pm-title" data-pm-el="title"></h1>
+        </div>
+      </div>
       <div class="pm-transport">
         <button type="button" class="pm-play" data-pm-el="play" aria-label="Spila">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="pm-icon-play"><path d="M8 5v14l11-7z"/></svg>
@@ -375,7 +396,7 @@ export function setupPermixer() {
         <span data-pm-el="count"></span>
         <button type="button" class="pm-link" data-pm-el="reset">Endurstilla</button>
       </div>
-      <div data-pm-el="strips"></div>
+      <div class="pm-strips" data-pm-el="strips"></div>
     </aside>`;
 
   const $ = (name) => app.querySelector(`[data-pm-el="${name}"]`);
@@ -712,7 +733,7 @@ export function setupPermixer() {
         (name) => `<div class="pm-group"><div class="pm-group-name">${name}</div>${groups
           .get(name)
           .map(
-            ({ stem, track }) => `<div class="pm-strip" data-pm-strip="${esc(stem.id)}">
+            ({ stem, track }) => `<div class="pm-strip" style="--pm-c:${colorOf(stem)}" data-pm-strip="${esc(stem.id)}">
               <span class="pm-strip-name">${esc(stemLabel(stem.name))}</span>
               <button type="button" class="pm-ms" data-pm-mute aria-pressed="${track.muted}" aria-label="Þagga ${esc(stem.name)}">M</button>
               <button type="button" class="pm-ms" data-pm-solo aria-pressed="${track.soloed}" aria-label="Sóló ${esc(stem.name)}">S</button>
